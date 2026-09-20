@@ -16,6 +16,7 @@ import * as seoRoutes from "./routes/seo";
 import mongoose from "mongoose";
 import { connectMongo } from "./lib/mongoose";
 import { ApiError } from "./lib/errorHandling";
+import { startKeepAlive } from "./lib/keepAlive";
 
 function sanitizeErrorMessage(message: string) {
   // Best-effort redaction of credentials inside connection strings.
@@ -362,6 +363,9 @@ export function createServer() {
     setTimeout(() => runContentNotificationJob(), 14_000);
     setInterval(() => runContentNotificationJob(), 15 * 60 * 1000);
   }
+
+  // Keep-alive service: periodically pings /health to prevent Render free instance from sleeping
+  startKeepAlive();
 
   return app;
 }

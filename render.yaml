@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: sype-ministry-api
+    name: sype-ministry
     env: node
     plan: starter
     buildCommand: NODE_ENV=development npm install && npm run build:server
@@ -12,7 +12,7 @@ services:
         value: --dns-result-order=ipv4first
       - key: PORT
         fromService:
-          name: sype-ministry-api
+          name: sype-ministry
           type: web
           property: port
       - key: DATABASE_URL
@@ -64,3 +64,9 @@ services:
         sync: false
       - key: ENABLE_REMINDERS
         sync: false
+      # 24/7 Keep-Alive settings (prevents Render instance from sleeping)
+      - key: ENABLE_KEEP_ALIVE
+        value: "true"
+      - key: KEEP_ALIVE_URL
+        sync: false
+

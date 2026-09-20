@@ -1,0 +1,44 @@
+name: Render Backend 24/7 Keep-Alive
+
+on:
+  schedule:
+    # Runs every 12 minutes to prevent Render free instance from idling/sleeping
+    - cron: '*/12 * * * *'
+  workflow_dispatch: # Allows manual trigger anytime from GitHub Actions tab
+
+jobs:
+  keep-alive:
+    name: Ping Render Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Health Endpoint
+        run: |
+          set -e
+          TARGET_URL="${{ secrets.BACKEND_URL }}"
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="https://sype-ministry.onrender.com"
+          fi
+          
+          echo "=========================================="
+          echo "Keep-Alive Ping: $TARGET_URL"
+          echo "Time: $(date -u)"
+          echo "=========================================="
+          
+          # Ping primary health endpoint
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 20 --max-time 45 "$TARGET_URL/health" || echo "FAILED")
+          echo "Ping response code: $HTTP_STATUS"
+          
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "✅ Backend is warm, active, and healthy!"
+          elif [ "$HTTP_STATUS" = "FAILED" ]; then
+            echo "⚠️ First ping timed out or failed (container was likely sleeping and is now spinning up). Retrying in 15 seconds..."
+            sleep 15
+            RETRY_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 30 --max-time 60 "$TARGET_URL/health" || echo "FAILED")
+            echo "Retry response code: $RETRY_STATUS"
+            if [ "$RETRY_STATUS" = "200" ]; then
+              echo "✅ Backend is now fully awake and active!"
+            fi
+          else
+            echo "ℹ️ Backend responded with HTTP status $HTTP_STATUS"
+          fi

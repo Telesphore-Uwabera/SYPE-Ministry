@@ -138,3 +138,13 @@ window.fetch = async function (
 
   return response;
 };
+
+// Background backend warmup: pings /health when user loads the web app in production
+if (typeof window !== "undefined" && import.meta.env.PROD && API_BASE_URL) {
+  setTimeout(() => {
+    fetch(`${API_BASE_URL}/health`, { cache: "no-store", mode: "cors" }).catch(() => {
+      // Non-critical background warm-up; silently ignore errors
+    });
+  }, 1000);
+}
+

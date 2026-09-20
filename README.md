@@ -323,13 +323,19 @@ pnpm format.fix
    PING_MESSAGE=pong
    ```
 
-5. **Deploy**: Render will automatically deploy. Get your backend URL: `https://sype-ministry-api.onrender.com`
+5. **Deploy**: Render will automatically deploy. Your backend URL is: `https://sype-ministry.onrender.com`
 
 6. **Test Backend**:
    ```bash
-   curl https://sype-ministry-api.onrender.com/health
-   curl https://sype-ministry-api.onrender.com/api/ping
+   curl https://sype-ministry.onrender.com/health
+   curl https://sype-ministry.onrender.com/api/ping
    ```
+
+7. **24/7 Zero-Downtime & Keep-Alive (No Sleep)**:
+   - **Internal Self-Ping**: Built into `server/lib/keepAlive.ts`, the backend automatically pings `https://sype-ministry.onrender.com/health` every 12 minutes, preventing Render from going to sleep.
+   - **External GitHub Actions**: `.github/workflows/keep-alive.yml` runs every 12 minutes to ping `https://sype-ministry.onrender.com/health` and wake the server if it ever restarts.
+   - **Free External Monitor (Optional & Recommended)**: You can also set up a free 5-minute HTTP check on [UptimeRobot](https://uptimerobot.com) pointing to `https://sype-ministry.onrender.com/health`.
+
 
 #### Step 4: Deploy Frontend on Netlify (5 min)
 
@@ -340,9 +346,9 @@ pnpm format.fix
 
 2. **Add Environment Variable**: Site Settings → Environment variables
    ```env
-   VITE_API_BASE_URL=https://sype-ministry-api.onrender.com
+   VITE_API_BASE_URL=https://sype-ministry.onrender.com
    ```
-   (Replace with your actual Render backend URL)
+   (Your Render backend URL)
 
 3. **Deploy**: Netlify will automatically deploy when you push to main branch. Get your frontend URL
 

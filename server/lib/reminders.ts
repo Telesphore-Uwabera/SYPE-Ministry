@@ -2,7 +2,19 @@ import { DonationModel, MemberModel, EmailSubscriberModel, MetadataModel } from 
 import { sendMail } from "./mailer";
 import { connectMongo } from "./mongoose";
 
-export async function sendMonthlyContributionReminder() {
+export type MonthlyReminderResult = {
+  total: number;
+  sent: number;
+  failed: number;
+  errors: Array<{ to: string; error: string }>;
+};
+
+export async function sendMonthlyContributionReminder(): Promise<MonthlyReminderResult> {
+  const entries: Array<[string, string]> = [];
+  let sent = 0;
+  let failed = 0;
+  const errors: Array<{ to: string; error: string }> = [];
+
   try {
     const activeMembers = await MemberModel.find({ status: "Active" }).exec();
     const subscribers = await EmailSubscriberModel.find({ status: "active" }).exec();
@@ -25,7 +37,12 @@ export async function sendMonthlyContributionReminder() {
       }
     });
 
-    if (recipients.size === 0) return;
+    if (recipients.size === 0) {
+      console.log("[Reminders] No active members or subscribers found for monthly reminder.");
+      return { total: 0, sent: 0, failed: 0, errors: [] };
+    }
+
+    entries.push(...recipients.entries());
 
     const siteName = (process.env.SITE_NAME || "SYPE Ministry").trim();
     const siteUrl = (process.env.SITE_URL || "https://sypeministry.org").trim();
@@ -33,9 +50,9 @@ export async function sendMonthlyContributionReminder() {
     const contactPhone = (process.env.CONTACT_PHONE || "+250 788 469 086").trim();
     const subject = "UMUSANZU WA BURI KWEZI";
 
-    console.log(`[Reminders] Sending monthly contribution reminder to ${recipients.size} recipients.`);
+    console.log(`[Reminders] Sending monthly contribution reminder to ${entries.length} recipients.`);
 
-    for (const [email, name] of recipients) {
+    const buildMailPayload = (email: string, name: string) => {
       const greeting = name ? `Shalom ${name}!` : "Shalom!";
 
       const html = `
@@ -70,18 +87,36 @@ export async function sendMonthlyContributionReminder() {
 
       const text = `Subject: ${subject}\n\n${greeting}\n\n"Ukundishe Uwiteka Imana yawe umutima wawe wose n'ubugingo bwawe bwose n'imbaraga zawe zose." Gutegeka kwa kabiri 6:5\n\nTuributsa abanyamuryango bose ko amafaranga 500 FRW ku munyeshuri na 1000 FRW ku warangije kwiga (minimum) ya buri kwezi atangwa na buri munyanuryango kugira ngo akoreshwe mu murimo mugari dufite w'ivugabutumwa.\n\nUmusanzu woherezwa kuri iyi nimero ikurikira cyangwa ukayabaha cash mu gihe mubasha kubonana.\n\n0782789883 (Simeon Niyonkuru) - Treasurer\n\nImana iguhe umugisha, ikurebe neza kandi iguhe amahoro.\n\nContact Us:\nEmail: ${contactEmail}\nPhone: 0782789883\nWebsite: ${siteUrl}\n\nSYPE Ministry`;
 
-      await sendMail({
-        to: email,
-        subject,
-        html,
-        text,
-        importance: "high"
-      }).catch(err => console.error(`[Reminders] Failed to send monthly reminder to ${email}:`, err));
+      return { to: email, subject, html, text, importance: "high" as const };
+    };
+
+    const batchSize = 5;
+    for (let i = 0; i < entries.length; i += batchSize) {
+      const batch = entries.slice(i, i + batchSize);
+      const results = await Promise.allSettled(
+        batch.map(([email, name]) => sendMail(buildMailPayload(email, name)))
+      );
+      results.forEach((r, idx) => {
+        if (r.status === "fulfilled") {
+          sent++;
+          return;
+        }
+        failed++;
+        const reason: any = r.reason;
+        const msg = String(reason?.message || reason?.error || reason || "Failed to send");
+        const to = batch[idx][0];
+        console.error(`[Reminders] Failed to send monthly reminder to ${to}:`, reason);
+        if (errors.length < 10) errors.push({ to, error: msg });
+      });
     }
-    console.log(`[Reminders] Monthly contribution reminder task finished.`);
-  } catch (err) {
+
+    console.log(`[Reminders] Monthly contribution reminder finished — sent: ${sent}, failed: ${failed}.`);
+  } catch (err: any) {
     console.error("[Reminders] Error in monthly contribution reminder:", err);
+    errors.push({ to: "scheduler", error: String(err?.message || err || "Unknown error") });
   }
+
+  return { total: entries.length, sent, failed, errors };
 }
 
 function escapeHtml(value: string) {
@@ -112,13 +147,27 @@ export async function runReminders() {
 
         if (shouldSend) {
           console.log(`[Reminders] Automatically triggering monthly contribution reminder for ${currentMonthKey}`);
-          await sendMonthlyContributionReminder().catch(err => console.error("[Reminders] Monthly contribution reminder failed:", err));
+          const result = await sendMonthlyContributionReminder();
 
-          await MetadataModel.findOneAndUpdate(
-            { key: currentMonthKey },
-            { key: currentMonthKey, value: { sentAt: new Date(), status: "success" } },
-            { upsert: true }
-          );
+          if (result.total === 0 || result.sent > 0) {
+            await MetadataModel.findOneAndUpdate(
+              { key: currentMonthKey },
+              {
+                key: currentMonthKey,
+                value: {
+                  sentAt: new Date(),
+                  status: "success",
+                  sent: result.sent,
+                  failed: result.failed,
+                },
+              },
+              { upsert: true }
+            );
+          } else {
+            console.error(
+              `[Reminders] Monthly reminder failed for all ${result.failed} recipient(s); will retry on next run.`
+            );
+          }
         }
       }
     }

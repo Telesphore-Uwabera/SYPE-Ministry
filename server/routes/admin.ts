@@ -3182,15 +3182,39 @@ export const triggerMonthlyReminders: RequestHandler = asyncHandler(async (req, 
 
   console.log(`[Admin] Manually triggering monthly reminders for ${currentMonthKey}`);
 
-  await sendMonthlyContributionReminder();
+  const result = await sendMonthlyContributionReminder();
+
+  if (result.total > 0 && result.sent === 0) {
+    return res.status(500).json({
+      ok: false,
+      error: result.errors[0]?.error || "All monthly reminder emails failed to send.",
+      ...result,
+    });
+  }
 
   await MetadataModel.findOneAndUpdate(
     { key: currentMonthKey },
-    { key: currentMonthKey, value: { sentAt: new Date(), status: "success", triggeredBy: "admin" } },
+    {
+      key: currentMonthKey,
+      value: {
+        sentAt: new Date(),
+        status: "success",
+        triggeredBy: "admin",
+        sent: result.sent,
+        failed: result.failed,
+      },
+    },
     { upsert: true }
   );
 
-  res.json({ ok: true, message: "Monthly reminders sending initiated." });
+  res.json({
+    ok: true,
+    message:
+      result.total === 0
+        ? "No active members or subscribers found."
+        : `Monthly reminders sent to ${result.sent} recipient(s)${result.failed > 0 ? ` (${result.failed} failed)` : ""}.`,
+    ...result,
+  });
 });
 
 export const getAnalytics: RequestHandler = asyncHandler(async (req, res) => {

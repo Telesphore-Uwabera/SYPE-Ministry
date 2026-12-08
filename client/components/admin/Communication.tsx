@@ -637,15 +637,18 @@ export default function Communication() {
                     try {
                       setSendingCampaignId("monthly-reminder");
                       const response = await fetch("/api/admin/reminders/monthly", { method: "POST" });
-                      if (!response.ok) throw new Error("Failed to trigger reminders");
+                      const data = await response.json().catch(() => ({}));
+                      if (!response.ok) {
+                        throw new Error(data?.error || data?.message || "Failed to trigger reminders");
+                      }
                       toast({
                         title: "Success",
-                        description: "Monthly contribution reminders have been initiated.",
+                        description: data?.message || "Monthly contribution reminders have been sent.",
                       });
-                    } catch (error) {
+                    } catch (error: any) {
                       toast({
                         title: "Error",
-                        description: "Failed to trigger monthly reminders.",
+                        description: error?.message || "Failed to trigger monthly reminders.",
                         variant: "destructive",
                       });
                     } finally {

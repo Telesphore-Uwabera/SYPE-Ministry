@@ -111,7 +111,7 @@ export default function Contact() {
             title="Ways to Reach Us"
           />
 
-          <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
+          <div className="mt-9 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
             {contactInfo.map((info, index) => {
               const Icon = info.icon;
               const inner = (

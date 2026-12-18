@@ -776,7 +776,8 @@ export default function Home() {
           </Reveal>
 
           <StaggerReveal
-            className="grid grid-cols-2 gap-8 md:gap-6 lg:grid-cols-4"
+            className="grid auto-rows-fr grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-8"
+            itemClassName="h-full"
             stagger={0.12}
           >
             {[
@@ -789,7 +790,7 @@ export default function Home() {
               return (
                 <div
                   key={stat.label}
-                  className="group flex flex-col items-center rounded-sm border border-border bg-white px-4 py-8 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_24px_50px_-25px_rgba(23,43,69,0.28)]"
+                  className="group flex h-full flex-col items-center justify-center rounded-sm border border-border bg-white px-3 py-6 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_24px_50px_-25px_rgba(23,43,69,0.28)] sm:px-4 sm:py-8"
                 >
                   <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
                     <Icon className="h-6 w-6" strokeWidth={1.7} />

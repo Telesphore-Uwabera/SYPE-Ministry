@@ -206,12 +206,12 @@ export default function Devotions() {
                 <Reveal key={devotion.id} direction="up" delay={Math.min(i, 5) * 0.06} className="h-full">
                   <Link to={`/devotions/${devotion.id}`} className="group block h-full">
                     <article className="asi-panel flex h-full flex-col overflow-hidden">
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#f1ece2] p-2">
                         {devotion.image ? (
                           <img
                             src={devotion.image}
                             alt={devotion.title}
-                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
                           />
                         ) : (

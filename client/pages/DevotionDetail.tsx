@@ -104,11 +104,11 @@ export default function DevotionDetailPage() {
           {!loading && devotion && (
             <article className="overflow-hidden rounded-sm border border-[#e7dfd0] bg-white">
               {devotion.image && (
-                <div className="border-b border-[#e7dfd0]">
+                <div className="flex justify-center border-b border-[#e7dfd0] bg-[#f3eee3] px-4 py-6 md:px-8">
                   <img
                     src={devotion.image}
                     alt={devotion.title}
-                    className="max-h-[420px] w-full object-cover"
+                    className="block h-auto max-h-[80vh] w-auto max-w-full rounded-sm object-contain shadow-[0_18px_40px_-22px_rgba(23,43,69,0.45)]"
                   />
                 </div>
               )}

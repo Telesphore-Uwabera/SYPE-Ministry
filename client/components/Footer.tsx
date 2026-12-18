@@ -1,10 +1,38 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin, Facebook, Youtube, Instagram, Linkedin, Send, Check, MessageCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  Youtube,
+} from "lucide-react";
 import MTNPayment from "./MTNPayment";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { buildApiUrl } from "@/lib/apiConfig";
+
+const socials = [
+  { label: "Facebook", href: "https://www.facebook.com/sypesda", icon: Facebook },
+  { label: "YouTube", href: "https://www.youtube.com/@sypeministry5276", icon: Youtube },
+  { label: "Instagram", href: "https://www.instagram.com/sype_ministry/", icon: Instagram },
+];
+
+const exploreLinks = [
+  { label: "About Us", href: "/about" },
+  { label: "Membership", href: "/membership" },
+  { label: "Departments", href: "/departments" },
+  { label: "Projects", href: "/projects" },
+  { label: "News", href: "/news" },
+  { label: "Devotions", href: "/devotions" },
+  { label: "Library", href: "/library" },
+  { label: "Videos", href: "/videos" },
+];
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -27,17 +55,14 @@ export default function Footer() {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/subscribe", {
+      const response = await fetch(buildApiUrl("/api/subscribe"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, name: name || undefined, source: "footer" }),
       });
 
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to subscribe");
-      }
+      if (!response.ok) throw new Error(data.error || "Failed to subscribe");
 
       setIsSubscribed(true);
       setEmail("");
@@ -46,9 +71,7 @@ export default function Footer() {
         title: "Subscribed successfully!",
         description: "Thank you for subscribing to our newsletter.",
       });
-
-      // Reset success message after 5 seconds
-      setTimeout(() => setIsSubscribed(false), 5000);
+      window.setTimeout(() => setIsSubscribed(false), 5000);
     } catch (error: any) {
       toast({
         title: "Subscription failed",
@@ -59,358 +82,227 @@ export default function Footer() {
       setIsSubmitting(false);
     }
   };
+
   return (
-    <footer className="bg-slate-900 text-white mt-20">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-8">
-          {/* About Section */}
-          <div>
-            <div className="flex flex-col items-start gap-2 mb-4">
-              <img
-                src="/Images/sype-logo.webp"
-                alt="SYPE Ministry Logo"
-                className="h-32 w-auto object-contain"
-              />
-              <h3 className="font-heading font-bold text-lg">
-                SYPE Ministry
-              </h3>
-            </div>
-            <p className="text-sm leading-relaxed opacity-90">
-              Equipping young SDA professionals for evangelism through talents,
-              professions, and service.
+    <footer className="relative overflow-hidden bg-[#172b45] text-white">
+      <div className="asi-dots pointer-events-none absolute inset-0 opacity-40" />
+      <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-sky/20 blur-3xl" />
+
+      <div className="asi-shell relative py-14 md:py-16">
+        {/* Heading + social */}
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="asi-display text-2xl text-white md:text-[2rem]">
+              Equipping Young Professionals for Evangelism
+            </h2>
+            <p className="asi-body mt-4 max-w-xl text-[0.98rem] text-white/80">
+              Seventh-day Adventist Young Professionals united to spread the Gospel
+              through talents, professions, and service.
             </p>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-heading font-semibold text-base mb-4">
-              Quick Links
+          <div className="shrink-0">
+            <h4 className="mb-3 font-ui text-[0.68rem] font-bold uppercase tracking-[0.24em] text-white/75">
+              Find Us At
             </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  to="/about"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/membership"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Membership
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/donations"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Support Us
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/contact"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/faqs"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  FAQs
-                </Link>
-              </li>
-            </ul>
+            <div className="flex items-center gap-2.5">
+              {socials.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target={s.href === "https://www.linkedin.com/" ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/85 transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-navy"
+                  >
+                    <Icon size={17} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="my-10 h-px w-full bg-white/15" />
+
+        {/* Columns */}
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand */}
+          <div className="lg:col-span-3">
+            <img
+              src="/Images/sype-logo.webp"
+              alt="SYPE Ministry Logo"
+              className="mb-5 h-16 w-auto object-contain md:h-20"
+            />
+            <p className="max-w-sm text-sm leading-relaxed text-white/80">
+              SYPE (Seventh-day Adventist Young Professionals in Evangelism) unites
+              alumni and students from Adventist Associations in public universities
+              in Kigali and beyond for structured, consistent, impactful evangelism.
+            </p>
+            <p className="mt-4 text-xs text-white/65">
+              <span className="font-semibold text-white/85">© 2026 SYPE Ministry.</span>{" "}
+              All rights reserved.
+            </p>
           </div>
 
-          {/* Resources */}
-          <div>
-            <h4 className="font-heading font-semibold text-base mb-4">
-              Resources
+          {/* Explore */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 font-ui text-[0.68rem] font-bold uppercase tracking-[0.24em] text-white/75">
+              Explore
             </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  to="/library"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Library
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/devotions"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Devotions
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/news"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  News
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/videos"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  Videos
-                </Link>
-              </li>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+              {exploreLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.href}
+                    className="group inline-flex items-center gap-1.5 text-sm text-white/85 transition-colors hover:text-accent"
+                  >
+                    <ArrowRight
+                      size={12}
+                      className="text-accent/80 transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
+
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[0.72rem] text-white/65">
+              <Link to="/privacy" className="transition-colors hover:text-accent">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="transition-colors hover:text-accent">
+                Terms &amp; Conditions
+              </Link>
+              <Link to="/cookies" className="transition-colors hover:text-accent">
+                Cookies
+              </Link>
+            </div>
           </div>
 
           {/* Contact */}
-          <div>
-            <h4 className="font-heading font-semibold text-base mb-4">
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 font-ui text-[0.68rem] font-bold uppercase tracking-[0.24em] text-white/75">
               Contact
             </h4>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-center gap-2">
-                <Mail size={16} />
-                <a
-                  href="mailto:sypeministry@gmail.com"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  sypeministry@gmail.com
+            <ul className="space-y-3 text-sm text-white/85">
+              <li>
+                <a href="mailto:sypeministry@gmail.com" className="flex items-start gap-2 transition-colors hover:text-accent">
+                  <Mail size={15} className="mt-0.5 shrink-0 text-accent" />
+                  <span className="whitespace-nowrap">sypeministry@gmail.com</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone size={16} />
-                <a
-                  href="tel:+250780430990"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  +250 780 430 990
+              <li>
+                <a href="tel:+250780430990" className="flex items-center gap-2 transition-colors hover:text-accent">
+                  <Phone size={15} className="shrink-0 text-accent" />
+                  <span className="whitespace-nowrap">+250 780 430 990</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone size={16} />
-                <a
-                  href="tel:+250785073847"
-                  className="hover:underline opacity-90 hover:opacity-100"
-                >
-                  +250 785 073 847
+              <li>
+                <a href="tel:+250785073847" className="flex items-center gap-2 transition-colors hover:text-accent">
+                  <Phone size={15} className="shrink-0 text-accent" />
+                  <span className="whitespace-nowrap">+250 785 073 847</span>
                 </a>
               </li>
               <li className="flex items-start gap-2">
-                <MapPin size={16} className="mt-0.5 flex-shrink-0" />
-                <span className="opacity-90">Kigali, Rwanda</span>
+                <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
+                <span>Kigali, Rwanda</span>
               </li>
             </ul>
-          </div>
 
-          {/* Social Links & Ask SYPE */}
-          <div>
-            <h4 className="font-heading font-semibold text-base mb-4">
-              Find Us At
-            </h4>
-            {/* Vertical on large screens, horizontal on medium/small */}
-            <div className="flex flex-row lg:flex-col gap-3 mb-4">
-              <a
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors w-fit"
-                aria-label="Facebook"
-              >
-                <Facebook size={20} />
-              </a>
-              <a
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors w-fit"
-                aria-label="X (Twitter)"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-              <a
-                href="https://www.youtube.com/@sypeministry5276"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors w-fit"
-                aria-label="YouTube"
-              >
-                <Youtube size={20} />
-              </a>
-              <a
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors w-fit"
-                aria-label="Instagram"
-              >
-                <Instagram size={20} />
-              </a>
-              <a
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors w-fit"
-                aria-label="LinkedIn"
-              >
-                <Linkedin size={20} />
-              </a>
-            </div>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary-foreground/10 hover:bg-primary-foreground/20 rounded-lg transition-colors text-sm font-semibold"
+              className="mt-4 inline-flex items-center gap-2 rounded border border-white/25 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:border-accent hover:bg-accent hover:text-navy"
             >
-              <span>Ask SYPE</span>
+              Ask SYPE
+              <ArrowRight size={13} />
             </Link>
           </div>
-        </div>
 
-        {/* Email Subscription Section */}
-        <div className="mb-8 border-t border-primary-foreground/20 pt-8">
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center mb-6">
-              <h4 className="font-heading font-semibold text-lg mb-2">
-                Stay Connected
-              </h4>
-              <p className="text-sm opacity-90">
-                Subscribe to our newsletter for updates, news, and spiritual resources
-              </p>
-            </div>
+          {/* Newsletter */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 font-ui text-[0.68rem] font-bold uppercase tracking-[0.24em] text-white/75">
+              Stay Connected
+            </h4>
+            <p className="mb-3 text-sm text-white/80">
+              Subscribe for updates, news, and spiritual resources.
+            </p>
+
             {isSubscribed ? (
-              <div className="bg-green-500/20 border border-green-500/50 rounded-lg p-4 text-center">
-                <div className="flex items-center justify-center gap-2 text-green-400">
-                  <Check className="w-5 h-5" />
-                  <p className="font-semibold">Thank you for subscribing!</p>
+              <div className="rounded border border-accent/50 bg-accent/10 p-4 text-center">
+                <div className="flex items-center justify-center gap-2 text-accent">
+                  <Check className="h-5 w-5" />
+                  <p className="font-ui text-sm font-semibold">Thank you for subscribing!</p>
                 </div>
-                <p className="text-sm opacity-90 mt-2">
-                  You'll receive our latest updates and resources.
+                <p className="mt-1 text-xs text-white/70">
+                  You&apos;ll receive our latest updates and resources.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
-                <div className="flex-1 flex flex-col sm:flex-row gap-2">
-                  <Input
-                    type="text"
-                    placeholder="Your name (optional)"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="sm:w-40 bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:bg-white/20"
-                  />
-                  <Input
+              <form onSubmit={handleSubscribe} className="space-y-2.5">
+                <input
+                  type="text"
+                  placeholder="Your name (optional)"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded border border-white/25 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/55 focus:border-accent"
+                />
+                <div className="flex gap-2">
+                  <input
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder="Email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:bg-white/20"
+                    className="min-w-0 flex-1 rounded border border-white/25 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/55 focus:border-accent"
                   />
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex shrink-0 items-center justify-center gap-1.5 rounded bg-accent px-4 py-2.5 font-ui text-xs font-bold uppercase tracking-wider text-navy transition-colors hover:bg-[#d1b36b] disabled:opacity-60"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {isSubmitting ? "..." : "Join"}
+                  </button>
                 </div>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="bg-accent text-accent-foreground hover:bg-accent/90 whitespace-nowrap"
-                >
-                  {isSubmitting ? (
-                    "Subscribing..."
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4 mr-2" />
-                      Subscribe
-                    </>
-                  )}
-                </Button>
               </form>
             )}
 
-            {/* WhatsApp Group Link */}
-            <div className="mt-6 pt-6 border-t border-primary-foreground/20">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <MessageCircle className="w-5 h-5 text-primary" />
-                <div className="text-center sm:text-left">
-                  <p className="text-sm font-semibold mb-1">Join Our Training Program</p>
-                  <p className="text-xs opacity-75 mb-2">Connect with members on WhatsApp for training and discussions</p>
-                </div>
-                <Button
-                  asChild
-                  className="bg-green-500 hover:bg-green-600 text-white whitespace-nowrap"
-                >
-                  <a
-                    href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Join Group
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* MTN Payment Section */}
-        <div className="mb-8">
-          <MTNPayment variant="footer" />
-        </div>
-
-        {/* Scripture Quote & Copyright */}
-        <div className="border-t border-primary-foreground/20 pt-8 text-center text-sm opacity-90">
-          <p className="font-serif italic mb-4">
-            "And this gospel shall be preached in all the world..."
-            <br />
-            <span className="not-italic font-semibold">— Matthew 24:14</span>
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 mb-4">
-            <Link
-              to="/terms"
-              className="hover:underline opacity-90 hover:opacity-100 text-sm"
-            >
-              Terms and Conditions
-            </Link>
-            <span className="opacity-50">|</span>
-            <Link
-              to="/privacy"
-              className="hover:underline opacity-90 hover:opacity-100 text-sm"
-            >
-              Privacy Policy
-            </Link>
-            <span className="opacity-50">|</span>
-            <Link
-              to="/cookies"
-              className="hover:underline opacity-90 hover:opacity-100 text-sm"
-            >
-              Cookies Policy
-            </Link>
-          </div>
-          <p className="mb-2">
-            Feel free to{" "}
+            {/* WhatsApp */}
             <a
-              href="https://uwaberatelesphore.netlify.app/"
+              href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block px-3 py-1 border border-primary-foreground/30 rounded hover:border-primary-foreground/60 font-semibold opacity-90 hover:opacity-100 transition-all"
+              className="mt-4 flex items-center gap-3 rounded border border-sage/35 bg-sage/15 p-3 transition-all duration-300 hover:border-sage/60 hover:bg-sage/20"
             >
-              contact the developer
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-white">
+                <MessageCircle size={17} />
+              </span>
+              <span>
+                <span className="block font-ui text-sm font-semibold text-white">
+                  Join Our Training Program
+                </span>
+                <span className="block text-xs text-white/60">
+                  Connect on WhatsApp for training &amp; discussion
+                </span>
+              </span>
             </a>
+          </div>
+        </div>
+
+        {/* MTN payment */}
+        <div className="mt-10">
+          <MTNPayment variant="footer" className="!border-accent/30 !bg-white/5" />
+        </div>
+
+        <div className="mt-10 border-t border-white/15 pt-8 text-center">
+          <p className="asi-display text-base italic text-white/85 md:text-lg">
+            &ldquo;And this gospel shall be preached in all the world...&rdquo;
           </p>
-          <p>
-            © 2026 SYPE Ministry. All rights reserved. | Seventh-day Adventist
-            Young Professionals in Evangelism
+          <p className="mt-2 font-ui text-[0.7rem] font-bold uppercase tracking-[0.24em] text-accent">
+            Matthew 24:14
           </p>
         </div>
       </div>

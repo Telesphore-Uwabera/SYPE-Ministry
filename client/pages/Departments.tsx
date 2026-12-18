@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro, WhatsAppTrainingCard } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
 import {
   Megaphone,
   Zap,
@@ -13,10 +15,8 @@ import {
   Handshake,
   BarChart3,
   Sparkles,
-  MessageCircle,
+  ArrowRight,
 } from "lucide-react";
-import { motion } from "framer-motion";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
 
 export default function Departments() {
   const departments = [
@@ -126,296 +126,164 @@ export default function Departments() {
     },
   ];
 
+  const collaboration = [
+    {
+      icon: Handshake,
+      title: "Cross-Departmental Collaboration",
+      description:
+        "Our departments don't work in isolation. They collaborate closely to ensure projects succeed, communication is clear, and members are engaged and supported.",
+      tone: "bg-white border border-[#e7e0d4]",
+    },
+    {
+      icon: BarChart3,
+      title: "Unified Vision",
+      description:
+        "Every department contributes to our shared mission: equipping young SDA professionals to spread the Gospel through their talents and professions.",
+      tone: "bg-[#eef2ef] border border-[#dde5e0]",
+    },
+    {
+      icon: Sparkles,
+      title: "Specialized Excellence",
+      description:
+        "Each department brings specialized expertise, ensuring our work maintains the highest standards and reaches the widest audience.",
+      tone: "bg-[#f7f3ea] border border-[#e7dfd0]",
+    },
+  ];
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <motion.div
-          className="absolute inset-0 opacity-10"
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%"],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-        >
-          <div className="absolute top-10 right-10 w-72 h-72 bg-accent rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 left-10 w-96 h-96 bg-secondary rounded-full blur-3xl"></div>
-        </motion.div>
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <ScrollAnimation direction="scale" delay={0.2}>
-            <motion.h1
-              className="font-heading font-bold text-4xl md:text-5xl mb-4"
-              animate={{
-                textShadow: [
-                  "0 0 0px rgba(255,255,255,0)",
-                  "0 0 20px rgba(255,255,255,0.3)",
-                  "0 0 0px rgba(255,255,255,0)",
-                ],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              Our Departments
-            </motion.h1>
-          </ScrollAnimation>
-          <ScrollAnimation direction="fade" delay={0.6}>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto">
-              Organized structure with specialized departments working together to
-              advance our evangelical mission
-            </p>
-          </ScrollAnimation>
+      <PageHero
+        title="Our Departments"
+        description="Organized structure with specialized departments working together to advance our evangelical mission."
+      />
+
+      {/* Overview — white strip, quote on the right */}
+      <StripSection id="organization" label="Organization" tone="white">
+        <div className="grid items-start gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <SectionIntro title="Our Organization" />
+            <Reveal direction="up" delay={0.08}>
+              <p className="mt-5 text-[1.02rem] leading-relaxed text-slate-600">
+                SYPE Ministry operates through a dedicated committee structure with eight
+                specialized departments. Each department has clear roles and responsibilities to
+                ensure our ministry runs efficiently and effectively.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal direction="up" delay={0.14} className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-sm border-l-4 border-accent bg-[#f7f3ea] p-7 md:p-9">
+              <Sparkles className="mb-4 h-7 w-7 text-accent" strokeWidth={1.5} />
+              <p className="asi-display text-lg leading-relaxed text-navy md:text-xl">
+                Our organizational approach follows Ellen G. White&apos;s principle: &ldquo;Everything
+                must be done according to a well-matured plan, and with system. God has entrusted
+                His sacred work to men, and He asks that they shall do it carefully.&rdquo;
+              </p>
+            </div>
+          </Reveal>
         </div>
-      </section>
+      </StripSection>
 
-      {/* Overview Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-6">
-              Our Organization
-            </h2>
-          </ScrollAnimation>
-          <ScrollAnimation direction="fade" delay={0.4}>
-            <p className="text-foreground/70 text-lg leading-relaxed mb-6">
-              SYPE Ministry operates through a dedicated committee structure with
-              eight specialized departments. Each department has clear roles and
-              responsibilities to ensure our ministry runs efficiently and
-              effectively.
-            </p>
-          </ScrollAnimation>
-          <ScrollAnimation direction="fade" delay={0.6}>
-            <motion.p
-              className="text-foreground/70 text-lg leading-relaxed border-l-4 border-primary pl-6 italic"
-              whileHover={{ borderColor: "rgba(59, 130, 246, 0.8)", x: 5 }}
-              transition={{ duration: 0.3 }}
-            >
-              Our organizational approach follows Ellen G. White's principle:
-              "Everything must be done according to a well-matured plan, and with
-              system. God has entrusted His sacred work to men, and He asks that
-              they shall do it carefully."
-            </motion.p>
-          </ScrollAnimation>
-        </div>
-      </section>
+      {/* Departments Grid — ivory strip */}
+      <StripSection id="departments" label="Departments" tone="ivory">
+        <SectionIntro
+          title="Ministry Departments"
+        />
 
-      {/* Departments Grid */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <StaggerContainer
-            className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 md:gap-8"
-            staggerDelay={0.3}
-            direction="scale"
-            detectScrollDirection
-          >
-            {departments.map((dept, idx) => {
-              const IconComponent = dept.icon;
-              return (
-                <HoverAnimation key={idx} scale={1.02} y={-5}>
-                  <motion.div
-                    className="bg-white rounded-lg p-6 md:p-8 border border-border hover:shadow-2xl transition-all bg-gradient-to-br from-white to-primary/5 relative overflow-hidden group"
-                    whileHover={{
-                      borderColor: "rgba(59, 130, 246, 0.5)",
-                      rotateY: 2,
-                    }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                  >
-                    {/* Animated background gradient */}
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      initial={false}
-                    />
-                    <div className="relative z-10">
-                      <div className="flex items-start gap-4 mb-4">
-                        <motion.div
-                          className="p-3 bg-primary/10 rounded-lg flex-shrink-0 group-hover:bg-primary/20 transition-colors"
-                          whileHover={{ rotate: 360, scale: 1.2 }}
-                          transition={{ duration: 0.6 }}
-                        >
-                          <IconComponent className="w-6 h-6 text-primary" />
-                        </motion.div>
-                        <div className="flex-1">
-                          <motion.h3
-                            className="font-heading font-bold text-xl text-primary"
-                            whileHover={{ x: 5 }}
-                            transition={{ type: "spring", stiffness: 400 }}
-                          >
-                            {dept.title}
-                          </motion.h3>
-                          <p className="text-primary text-sm font-semibold">
-                            {dept.subtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <motion.p
-                        className="text-foreground/80 mb-5 leading-relaxed"
-                        initial={{ opacity: 0.8 }}
-                        whileHover={{ opacity: 1 }}
-                      >
-                        {dept.description}
-                      </motion.p>
-
-                      <div>
-                        <motion.p
-                          className="font-heading font-semibold text-primary mb-3"
-                          whileHover={{ x: 5 }}
-                        >
-                          Key Responsibilities:
-                        </motion.p>
-                        <motion.ul
-                          className="space-y-2"
-                          initial={{ opacity: 0 }}
-                          whileInView={{ opacity: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: idx * 0.2 + 0.6 }}
-                        >
-                          {dept.responsibilities.map((resp, respIdx) => (
-                            <motion.li
-                              key={respIdx}
-                              className="flex gap-2 text-foreground/70 text-sm"
-                              initial={{ opacity: 0, x: -10 }}
-                              whileInView={{ opacity: 1, x: 0 }}
-                              viewport={{ once: true }}
-                              transition={{ delay: respIdx * 0.1 + idx * 0.2 + 0.8 }}
-                              whileHover={{ x: 5, color: "rgba(59, 130, 246, 1)" }}
-                            >
-                              <motion.div
-                                animate={{ rotate: [0, 10, -10, 0] }}
-                                transition={{
-                                  duration: 2,
-                                  repeat: Infinity,
-                                  repeatDelay: 3,
-                                  delay: respIdx * 0.2,
-                                }}
-                              >
-                                <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-                              </motion.div>
-                              <span>{resp}</span>
-                            </motion.li>
-                          ))}
-                        </motion.ul>
-                      </div>
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {departments.map((dept, idx) => {
+            const IconComponent = dept.icon;
+            return (
+              <Reveal key={dept.title} direction="up" delay={Math.min(idx, 5) * 0.05} className="h-full">
+                <article className="asi-panel group relative flex h-full flex-col overflow-hidden p-6 md:p-7">
+                  <div className="relative flex items-start gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-[-8deg] group-hover:bg-accent group-hover:text-navy">
+                      <IconComponent className="h-6 w-6" strokeWidth={1.7} />
+                    </span>
+                    <div className="min-w-0 pr-8">
+                      <h3 className="font-ui text-lg font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+                        {dept.title}
+                      </h3>
+                      <p className="mt-0.5 font-ui text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-primary/80">
+                        {dept.subtitle}
+                      </p>
                     </div>
-                  </motion.div>
-                </HoverAnimation>
-              );
-            })}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* Collaboration Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-8">
-            Working Together
-          </h2>
-
-          <div className="space-y-6 mb-8">
-            <div className="bg-accent/10 rounded-lg p-6 border-l-4 border-accent">
-              <div className="flex items-center gap-2 mb-2">
-                <Handshake className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-lg text-primary">
-                  Cross-Departmental Collaboration
-                </h3>
-              </div>
-              <p className="text-foreground/70">
-                Our departments don't work in isolation. They collaborate
-                closely to ensure projects succeed, communication is clear, and
-                members are engaged and supported.
-              </p>
-            </div>
-
-            <div className="bg-primary/10 rounded-lg p-6 border-l-4 border-primary">
-              <div className="flex items-center gap-2 mb-2">
-                <BarChart3 className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-lg text-primary">
-                  Unified Vision
-                </h3>
-              </div>
-              <p className="text-foreground/70">
-                Every department contributes to our shared mission: equipping
-                young SDA professionals to spread the Gospel through their
-                talents and professions.
-              </p>
-            </div>
-
-            <div className="bg-secondary/10 rounded-lg p-6 border-l-4 border-secondary">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-lg text-primary">
-                  Specialized Excellence
-                </h3>
-              </div>
-              <p className="text-foreground/70">
-                Each department brings specialized expertise, ensuring our work
-                maintains the highest standards and reaches the widest audience.
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-8 border-2 border-primary">
-            <h3 className="font-heading font-bold text-xl text-primary mb-4">
-              Support Our Departments
-            </h3>
-            <p className="text-foreground/70 mb-4 leading-relaxed">
-              If you're interested in serving in any of these departments or
-              have skills that could benefit SYPE Ministry, we'd love to hear
-              from you. Join our ministry and contribute your talents to
-              spreading the Gospel.
-            </p>
-            <Link
-              to="/contact"
-              className="inline-flex items-center text-primary font-semibold hover:text-primary/80 transition-colors"
-            >
-              Get Involved <span className="ml-2">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* WhatsApp Training Group Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
-            <div className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg p-6 border-2 border-green-500/30">
-              <div className="flex flex-col md:flex-row items-center gap-4">
-                <div className="flex items-center gap-3 flex-1">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <MessageCircle className="w-6 h-6 text-white" />
                   </div>
-                  <div>
-                    <h3 className="font-heading font-bold text-lg text-primary mb-1">
-                      Join Our Training Program
-                    </h3>
-                    <p className="text-sm text-foreground/70">
-                      Connect with members on WhatsApp for training and discussions
+
+                  <p className="relative mt-4 text-[0.92rem] leading-relaxed text-slate-600">
+                    {dept.description}
+                  </p>
+
+                  <div className="relative mt-5 border-t border-[#efe9dd] pt-4">
+                    <p className="mb-2.5 font-ui text-[0.7rem] font-bold uppercase tracking-[0.18em] text-navy">
+                      Key Responsibilities:
                     </p>
+                    <ul className="space-y-2">
+                      {dept.responsibilities.map((resp, respIdx) => (
+                        <li key={respIdx} className="flex gap-2 text-[0.86rem] leading-relaxed text-slate-600">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sage" strokeWidth={1.8} />
+                          <span>{resp}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      </StripSection>
+
+      {/* Collaboration — mist strip */}
+      <StripSection id="collaboration" label="Collaboration" tone="mist">
+        <SectionIntro title="Working Together" />
+
+        <div className="mt-9 grid gap-5 md:grid-cols-3">
+          {collaboration.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.title} direction="up" delay={i * 0.08} className="h-full">
+                <div className={`flex h-full flex-col rounded-sm p-6 ${item.tone}`}>
+                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-sm">
+                    <Icon className="h-5 w-5" strokeWidth={1.7} />
+                  </span>
+                  <h3 className="font-ui text-[1.02rem] font-bold text-navy">{item.title}</h3>
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
                 </div>
-                <Button
-                  asChild
-                  className="bg-green-500 hover:bg-green-600 text-white px-6 py-6 text-base font-semibold rounded-lg whitespace-nowrap"
-                >
-                  <a
-                    href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Join WhatsApp Group
-                  </a>
-                </Button>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        <Reveal direction="up" delay={0.1}>
+          <div className="relative mt-8 overflow-hidden rounded-sm bg-gradient-to-r from-[#172b45] via-[#2e4a67] to-[#405d82] p-7 text-white md:p-10">
+            <div className="asi-dots pointer-events-none absolute inset-0 opacity-40" />
+            <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="max-w-2xl">
+                <h3 className="asi-display text-2xl !text-white md:text-[1.9rem]">
+                  Support Our Departments
+                </h3>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-white/85">
+                  If you&apos;re interested in serving in any of these departments or have skills
+                  that could benefit SYPE Ministry, we&apos;d love to hear from you. Join our
+                  ministry and contribute your talents to spreading the Gospel.
+                </p>
               </div>
+              <Link to="/contact" className="asi-gold-btn shrink-0">
+                Get Involved
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </Reveal>
+      </StripSection>
+
+      {/* WhatsApp Training Group */}
+      <StripSection label="Training" tone="white">
+        <WhatsAppTrainingCard />
+      </StripSection>
     </Layout>
   );
 }

@@ -1,5 +1,5 @@
 /** @import must precede all other statements */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,400;0,700;1,400;1,700&family=Heebo:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -15,83 +15,95 @@
    * - Accent: #e4d1af (HSL: 38, 69%, 78%)
   */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 196 70% 15%;
+    --background: 40 20% 99%;
+    --foreground: 213 25% 20%;
 
     --card: 0 0% 100%;
-    --card-foreground: 196 70% 15%;
+    --card-foreground: 213 25% 20%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 196 70% 15%;
+    --popover-foreground: 213 25% 20%;
 
-    --primary: 196 70% 32%;
+    /* Calm ASI-inspired palette */
+    --primary: 213 34% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 41% 66%;
-    --secondary-foreground: 196 70% 32%;
+    --secondary: 205 32% 42%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 217 41% 90%;
-    --muted-foreground: 217 20% 40%;
+    --muted: 40 10% 92%;
+    --muted-foreground: 213 12% 40%;
 
-    --accent: 38 69% 78%;
-    --accent-foreground: 196 70% 32%;
+    --accent: 42 48% 55%;
+    --accent-foreground: 213 33% 18%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 2 50% 52%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217 41% 88%;
-    --input: 217 41% 92%;
-    --ring: 196 70% 32%;
+    --border: 40 10% 87%;
+    --input: 40 12% 93%;
+    --ring: 213 34% 38%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 196 70% 32%;
-    --sidebar-primary: 196 70% 32%;
+    /* Named calm brand tokens used by the ASI-style layout */
+    --navy: 213 33% 18%;
+    --royal: 213 34% 38%;
+    --sky: 205 32% 42%;
+    --gold: 42 48% 55%;
+    --sage: 156 24% 40%;
+    --ink: 213 20% 22%;
+    --slate: 213 12% 42%;
+    --light-grey: 40 10% 92%;
+    --lighter-grey: 40 18% 96%;
+
+    --sidebar-background: 40 20% 98%;
+    --sidebar-foreground: 213 34% 38%;
+    --sidebar-primary: 213 34% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 38 69% 78%;
-    --sidebar-accent-foreground: 196 70% 32%;
-    --sidebar-border: 217 41% 88%;
-    --sidebar-ring: 196 70% 32%;
+    --sidebar-accent: 42 48% 55%;
+    --sidebar-accent-foreground: 213 33% 18%;
+    --sidebar-border: 40 10% 87%;
+    --sidebar-ring: 213 34% 38%;
   }
 
   .dark {
-    --background: 196 70% 15%;
-    --foreground: 0 0% 95%;
+    --background: 213 33% 13%;
+    --foreground: 40 20% 95%;
 
-    --card: 196 70% 20%;
-    --card-foreground: 0 0% 95%;
+    --card: 213 30% 18%;
+    --card-foreground: 40 20% 95%;
 
-    --popover: 196 70% 20%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 213 30% 18%;
+    --popover-foreground: 40 20% 95%;
 
-    --primary: 38 69% 78%;
-    --primary-foreground: 196 70% 32%;
+    --primary: 42 48% 55%;
+    --primary-foreground: 213 33% 18%;
 
-    --secondary: 217 41% 50%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 205 30% 55%;
+    --secondary-foreground: 213 33% 18%;
 
-    --muted: 196 70% 25%;
-    --muted-foreground: 217 41% 70%;
+    --muted: 213 24% 24%;
+    --muted-foreground: 210 15% 78%;
 
-    --accent: 38 69% 78%;
-    --accent-foreground: 196 70% 32%;
+    --accent: 42 48% 55%;
+    --accent-foreground: 213 33% 18%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 2 45% 40%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 196 70% 25%;
-    --input: 196 70% 25%;
-    --ring: 38 69% 78%;
+    --border: 213 22% 27%;
+    --input: 213 22% 27%;
+    --ring: 42 48% 55%;
 
-    --sidebar-background: 196 70% 15%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 38 69% 78%;
-    --sidebar-primary-foreground: 196 70% 32%;
-    --sidebar-accent: 217 41% 50%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 196 70% 25%;
-    --sidebar-ring: 38 69% 78%;
+    --sidebar-background: 213 33% 13%;
+    --sidebar-foreground: 40 20% 95%;
+    --sidebar-primary: 42 48% 55%;
+    --sidebar-primary-foreground: 213 33% 18%;
+    --sidebar-accent: 205 30% 55%;
+    --sidebar-accent-foreground: 213 33% 18%;
+    --sidebar-border: 213 22% 27%;
+    --sidebar-ring: 42 48% 55%;
   }
 }
 
@@ -160,6 +172,438 @@
 
   .animate-welcome-glow {
     animation: welcome-glow 2.5s ease-in-out infinite;
+  }
+}
+
+/* ── ASI-inspired layout system ───────────────────────────────────────────── */
+@layer components {
+  .asi-shell {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .asi-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  .asi-band {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .asi-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.4px, transparent 1.4px);
+    background-size: 18px 18px;
+  }
+
+  .asi-display {
+    font-family: "Aleo", Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    color: hsl(var(--navy));
+  }
+
+  .asi-body {
+    font-family: "Heebo", sans-serif;
+    color: hsl(var(--slate));
+  }
+
+  .asi-ui {
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+
+  /* Soft sage accent used for WhatsApp / community CTAs */
+  .asi-sage-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    background: hsl(var(--sage));
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border-radius: 4px;
+    box-shadow: 0 12px 26px -12px hsl(var(--sage) / 0.55);
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .asi-sage-btn:hover {
+    background: hsl(156 24% 34%);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -14px hsl(var(--sage) / 0.6);
+  }
+
+  /* Horizontal draggable strip */
+  .asi-hscroll {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    cursor: grab;
+  }
+
+  .asi-hscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .asi-hscroll > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .asi-hscroll.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+
+  .asi-hscroll.is-dragging a {
+    pointer-events: none;
+  }
+
+  .asi-card {
+    background: #fff;
+    border: 1px solid hsl(var(--border));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+
+  .asi-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 50px -20px rgba(23, 43, 69, 0.24);
+    border-color: hsl(var(--secondary) / 0.44);
+  }
+
+  .asi-card-media {
+    overflow: hidden;
+    background: hsl(var(--muted));
+  }
+
+  .asi-card-media img {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .asi-card:hover .asi-card-media img {
+    transform: scale(1.07);
+  }
+
+  .asi-link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+    transition: gap 0.25s ease, color 0.25s ease;
+  }
+
+  .asi-link-arrow:hover {
+    gap: 0.9rem;
+    color: hsl(var(--secondary));
+  }
+
+  .asi-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 2.4rem;
+    padding-inline: 1rem;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: hsl(var(--navy));
+    transition: color 0.2s ease;
+  }
+
+  .asi-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.45rem;
+    width: 3px;
+    height: 0;
+    background: hsl(var(--gold));
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: height 0.28s ease, opacity 0.28s ease;
+  }
+
+  .asi-nav-link:hover,
+  .asi-nav-link[data-active="true"] {
+    color: hsl(var(--primary));
+  }
+
+  .asi-nav-link:hover::after,
+  .asi-nav-link[data-active="true"]::after {
+    height: 1.4rem;
+    opacity: 1;
+  }
+
+  .asi-mega-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding-top: 1.25rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+    pointer-events: none;
+  }
+
+  .asi-mega-trigger:hover .asi-mega-panel,
+  .asi-mega-trigger:focus-within .asi-mega-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+  }
+
+  .asi-mega-card img {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .asi-mega-card:hover img {
+    transform: scale(1.06);
+  }
+
+  .asi-gold-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    background: hsl(var(--gold));
+    color: hsl(var(--navy));
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border-radius: 4px;
+    box-shadow: 0 12px 26px -12px rgba(195, 162, 85, 0.5);
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .asi-gold-btn:hover {
+    background: #d1b36b;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -14px rgba(195, 162, 85, 0.58);
+  }
+
+  .asi-outline-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border-radius: 4px;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .asi-outline-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* Outline button for light backgrounds */
+  .asi-outline-light-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border: 1px solid hsl(var(--primary) / 0.45);
+    color: hsl(var(--primary));
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border-radius: 4px;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+
+  .asi-outline-light-btn:hover {
+    background: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .asi-stat-num {
+    font-family: "Aleo", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1;
+    color: hsl(var(--primary));
+  }
+
+  .asi-icon-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.6rem;
+    height: 4.6rem;
+    border-radius: 999px;
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    transition: background 0.3s ease, color 0.3s ease, transform 0.4s ease;
+  }
+
+  .asi-card:hover .asi-icon-tile {
+    background: hsl(var(--gold));
+    color: hsl(var(--navy));
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  /* Inner-page panel: calm white card with soft lift on hover */
+  .asi-panel {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.35s ease;
+  }
+
+  .asi-panel:hover {
+    transform: translateY(-5px);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .asi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 3px;
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  /* Long-form prose for article / legal pages */
+  .asi-prose {
+    font-family: "Heebo", sans-serif;
+    color: hsl(var(--slate));
+    font-size: 1.02rem;
+    line-height: 1.8;
+  }
+
+  .asi-prose p {
+    margin-bottom: 1rem;
+  }
+
+  .asi-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .asi-prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0.5rem 0 1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .asi-prose strong,
+  .asi-prose h3,
+  .asi-prose h4 {
+    color: hsl(var(--navy));
+    font-weight: 700;
+  }
+
+  .asi-prose a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  @keyframes asi-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes asi-pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgba(195, 162, 85, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 18px rgba(195, 162, 85, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(195, 162, 85, 0);
+    }
+  }
+
+  @keyframes asi-shine {
+    from {
+      background-position: 200% center;
+    }
+    to {
+      background-position: -200% center;
+    }
+  }
+
+  .animate-asi-float {
+    animation: asi-float 6s ease-in-out infinite;
+  }
+
+  .animate-asi-pulse {
+    animation: asi-pulse-ring 2.6s ease-out infinite;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

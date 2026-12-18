@@ -14,9 +14,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ["Poppins", "Montserrat", "sans-serif"],
-        body: ["Inter", "sans-serif"],
-        serif: ["Playfair Display", "serif"],
+        heading: ["Aleo", "Georgia", "serif"],
+        body: ["Heebo", "sans-serif"],
+        ui: ["Plus Jakarta Sans", "sans-serif"],
+        sans: ["Heebo", "sans-serif"],
+        serif: ["Aleo", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -24,6 +26,14 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        navy: "hsl(var(--navy))",
+        royal: "hsl(var(--royal))",
+        sky: "hsl(var(--sky))",
+        gold: "hsl(var(--gold))",
+        sage: "hsl(var(--sage))",
+        ink: "hsl(var(--ink))",
+        "light-grey": "hsl(var(--light-grey))",
+        "lighter-grey": "hsl(var(--lighter-grey))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

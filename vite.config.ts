@@ -64,7 +64,6 @@ export default defineConfig(({ mode }) => ({
       "react",
       "react-dom",
       "@tiptap/react",
-      "@tiptap/pm",
       "@tiptap/starter-kit",
       "@tiptap/extension-color",
       "@tiptap/extension-font-family",

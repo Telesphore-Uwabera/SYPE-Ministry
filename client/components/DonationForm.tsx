@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { buildApiUrl } from "@/lib/apiConfig";
 import { Heart, Loader2, Zap } from "lucide-react";
 
 interface DonationFormProps {
@@ -49,7 +50,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
         return;
       }
 
-      const response = await fetch("/api/donations", {
+      const response = await fetch(buildApiUrl("/api/donations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

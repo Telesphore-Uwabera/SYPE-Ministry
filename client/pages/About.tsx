@@ -1,15 +1,79 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { History, Users, Zap, MessageCircle, Phone, MapPin, UserCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import PageHero from "@/components/PageHero";
+import {
+  StripSection,
+  SectionIntro,
+  CtaBand,
+  WhatsAppTrainingCard,
+} from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import {
+  History,
+  Users,
+  Zap,
+  MessageCircle,
+  Phone,
+  MapPin,
+  UserCircle,
+  ChevronDown,
+  BookOpen,
+  Target,
+  Compass,
+  Quote,
+  ArrowRight,
+  CheckCircle2,
+} from "lucide-react";
 import { useState, useEffect } from "react";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
 import { CommitteeMember } from "@/types/admin";
 import { buildApiUrl } from "@/lib/apiConfig";
 import { LoadingState } from "@/components/ui/LoadingState";
+
+function MemberCard({ member }: { member: CommitteeMember }) {
+  const digits = member.phone.startsWith("0") ? member.phone.substring(1) : member.phone;
+  return (
+    <article className="asi-panel group flex h-full flex-col overflow-hidden p-5">
+      {member.image ? (
+        <div className="mb-4 aspect-[3/4] w-full overflow-hidden rounded-sm bg-muted">
+          <img
+            src={member.image}
+            alt={member.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          />
+        </div>
+      ) : (
+        <div className="mb-4 flex aspect-[3/4] w-full items-center justify-center rounded-sm bg-gradient-to-br from-[#e9f0f5] to-[#f7f3ea]">
+          <UserCircle className="h-20 w-20 text-primary/45" strokeWidth={1.2} />
+        </div>
+      )}
+      <h4 className="asi-display text-lg leading-snug text-navy transition-colors group-hover:text-primary">
+        {member.position}
+      </h4>
+      <p className="mt-1 font-ui text-[0.95rem] font-semibold text-navy/90">{member.name}</p>
+      <div className="mt-3 space-y-1.5 border-t border-[#efe9dd] pt-3 text-[0.82rem] text-slate-600">
+        <div className="flex items-start gap-2">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={1.8} />
+          <span>
+            {member.church.replace(
+              /ASSA UR (NYARUGENGE|GIKONDO)/gi,
+              (match, p1) => `ASA UR ${p1}`
+            )}
+          </span>
+        </div>
+        <div className="flex items-start gap-2">
+          <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={1.8} />
+          <a
+            href={`tel:+250${digits}`}
+            className="transition-colors hover:text-primary"
+          >
+            +250{digits}
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function About() {
   const [committeeMembers, setCommitteeMembers] = useState<CommitteeMember[]>([]);
@@ -22,8 +86,6 @@ export default function About() {
   const loadCommitteeMembers = async () => {
     try {
       const apiUrl = buildApiUrl("/api/committee?active=true");
-      console.log("Fetching committee members from:", apiUrl);
-
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -33,12 +95,10 @@ export default function About() {
       }
 
       const data = await response.json();
-      console.log("Committee members data received:", data);
 
       if (Array.isArray(data)) {
         setCommitteeMembers(data);
       } else {
-        console.warn("Committee members data is not an array:", data);
         setCommitteeMembers([]);
       }
     } catch (error) {
@@ -49,11 +109,20 @@ export default function About() {
     }
   };
 
-  const leadershipTeam = committeeMembers.filter(m => m.category === "leadership");
-  const teamHeads = committeeMembers.filter(m => m.category === "team");
-  const auditorsTeam = committeeMembers.filter(m => m.category === "auditor");
-  const asaRepresentatives = committeeMembers.filter(m => m.category === "asa_representatives");
-  const boardCounsellors = committeeMembers.filter(m => m.category === "board_counsellors");
+  const leadershipTeam = committeeMembers.filter((m) => m.category === "leadership");
+  const teamHeads = committeeMembers.filter((m) => m.category === "team");
+  const auditorsTeam = committeeMembers.filter((m) => m.category === "auditor");
+  const asaRepresentatives = committeeMembers.filter((m) => m.category === "asa_representatives");
+  const boardCounsellors = committeeMembers.filter((m) => m.category === "board_counsellors");
+
+  const memberGroups = [
+    { title: "Leadership Team", members: leadershipTeam },
+    { title: "Team & Department Heads", members: teamHeads },
+    { title: "Auditors Team", members: auditorsTeam },
+    { title: "ASA Representatives", members: asaRepresentatives },
+    { title: "Board of Counsellors", members: boardCounsellors },
+  ].filter((group) => group.members.length > 0);
+
   const aboutFaqs = [
     {
       category: "General Information",
@@ -127,27 +196,19 @@ export default function About() {
             <div>
               <p>
                 Yes, SYPE has a WhatsApp community group for members. The group is
-                used for communication, coordination, and sharing approved evangelism
-                materials.
+                used for communication, coordination, and sharing approved
+                evangelism materials.
               </p>
               <div className="mt-3">
-                <motion.a
+                <a
                   href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-green-600 transition-colors"
-                  animate={{
-                    scale: [1, 1.06, 1],
-                    boxShadow: [
-                      "0 0 0 rgba(0,0,0,0)",
-                      "0 0 20px rgba(34,197,94,0.6)",
-                      "0 0 0 rgba(0,0,0,0)",
-                    ],
-                  }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="asi-sage-btn !py-2.5 !text-[0.72rem]"
                 >
+                  <MessageCircle className="h-4 w-4" />
                   Click here to join training WhatsApp group
-                </motion.a>
+                </a>
               </div>
             </div>
           ),
@@ -156,1037 +217,391 @@ export default function About() {
     },
   ];
 
+  const principles = [
+    {
+      icon: BookOpen,
+      label: "What is it?",
+      text: "SYPE is a ministry that encompasses alumni and students who are part of Seventh-day Adventists' Associations that operate in public Universities in Kigali, grouped in the evangelical district of ASSA Kigali, and welcomes partnership with others who want to participate in evangelism.",
+    },
+    {
+      icon: Target,
+      label: "PURPOSE",
+      text: "To connect and equip young SDA professionals to regularly and actively have part in Evangelism, through their different professions and talents supporting the SDA Church's mission of sharing the Three Angels' Messages of God's love and grace to the world in preparation for His soon return.",
+    },
+    {
+      icon: Compass,
+      label: "MISSION",
+      text: "To enable young professionals in the church to engage in missionary work through evangelical projects that involve their professions and talents.",
+    },
+  ];
+
+  const timeline = [
+    {
+      title: "The Beginning: 2019",
+      accent: "border-accent",
+      dot: "bg-accent",
+      text: "SYPE Ministry emerged from evangelistic efforts within ASA UR Nyarugenge (formerly ASA KIST/KHI), where house-to-house evangelism and mission camps were regularly conducted. The ministry began with dedicated members sharing the Gospel systematically and organically through their professional talents.",
+    },
+    {
+      title: "The Catalyst: August 2019",
+      accent: "border-secondary",
+      dot: "bg-secondary",
+      text: "During a mission camp held in Nyacyonga in August 2019, led by Mugisha Faustin (ASI Ministry member), young men and women raised important concerns about the lack of continuity and structure in evangelism efforts. This discussion sparked the vision for a more organized, sustainable approach to ministry.",
+    },
+    {
+      title: "Official Establishment: September 14, 2019",
+      accent: "border-primary",
+      dot: "bg-primary",
+      text: "The first official SYPE Ministry meeting was held on September 14, 2019, bringing together committed young professionals to establish structured, consistent, and impactful evangelism. This marked the formal founding of SYPE as an organized ministry dedicated to mobilizing young SDA professionals.",
+    },
+    {
+      title: "Official Activities Launch: April 2020",
+      accent: "border-accent",
+      dot: "bg-accent",
+      text: "Official activities were launched in April 2020, shortly after COVID-19 arrived in Rwanda. Despite these challenging circumstances, SYPE adapted and began producing innovative evangelism content and materials to reach people through digital channels.",
+    },
+    {
+      title: "Growth & Innovation",
+      accent: "border-sage",
+      dot: "bg-sage",
+      text: "From small beginnings, SYPE has grown into a dynamic ministry producing posters, videos, written content, evangelistic missions, prayer programs, and digital outreach. The ministry remains open to innovative methods of evangelism, always seeking to reach more people with the Gospel message through various media platforms and outreach initiatives.",
+    },
+  ];
+
+  const coreValues = [
+    {
+      icon: History,
+      title: "Structured Organization",
+      text: "Everything done according to well-matured plans and systems, trusting God with our sacred work.",
+      tile: "bg-primary/10 text-primary",
+    },
+    {
+      icon: Users,
+      title: "Youth Empowerment",
+      text: "Recognizing young professionals as the potential of the church, equipping them for active ministry.",
+      tile: "bg-sage/15 text-sage",
+    },
+    {
+      icon: Zap,
+      title: "Innovation & Excellence",
+      text: "Using God-given talents and professions creatively to spread the Gospel through various media and methods.",
+      tile: "bg-accent/20 text-[#8a6d24]",
+    },
+  ];
+
+  const departments = [
+    {
+      title: "Communication Department",
+      text: "Responsible for public relations, member recruitment, formal announcements, and external communication.",
+    },
+    {
+      title: "Public Evangelism Department",
+      text: "Focused on organizing and conducting evangelistic activities, outreach programs, and mission camps.",
+    },
+    {
+      title: "Fellowship Department",
+      text: "Responsible for fostering spiritual growth, building relationships, and creating a supportive community among members.",
+    },
+    {
+      title: "Prayers Department",
+      text: "In charge of prayer ministry, intercessory prayer, and spiritual support for members and ministry activities.",
+    },
+    {
+      title: "Video Preparation",
+      text: "Responsible for creating, editing, and producing video content for ministry use, including sermons, teachings, and promotional materials.",
+    },
+    {
+      title: "Poster Preparation",
+      text: "In charge of designing and creating visual materials including posters, graphics, flyers, and promotional content.",
+    },
+    {
+      title: "Publishing Preparation",
+      text: "Responsible for preparing, editing, and publishing written content including articles, newsletters, and documentation.",
+    },
+    {
+      title: "Health Department",
+      text: "Focused on promoting health and wellness through education, health programs, and lifestyle counseling based on Adventist health principles.",
+    },
+  ];
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section id="about-hero" className="relative overflow-hidden bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <motion.div
-          className="absolute inset-0 opacity-10"
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%"],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-        >
-          <div className="absolute top-10 right-10 w-72 h-72 bg-accent rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 left-10 w-96 h-96 bg-secondary rounded-full blur-3xl"></div>
-        </motion.div>
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <ScrollAnimation direction="scale" delay={0.2}>
-            <motion.h1
-              className="font-heading font-bold text-4xl md:text-5xl mb-4"
-              animate={{
-                textShadow: [
-                  "0 0 0px rgba(255,255,255,0)",
-                  "0 0 20px rgba(255,255,255,0.3)",
-                  "0 0 0px rgba(255,255,255,0)",
-                ],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              Our Journey
-            </motion.h1>
-          </ScrollAnimation>
-          <ScrollAnimation direction="fade" delay={0.6}>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto">
-              The history and growth of SYPE Ministry—from humble beginnings to
-              impactful evangelism
-            </p>
-          </ScrollAnimation>
-        </div>
-      </section>
-
-      {/* About SYPE Section */}
-      <section id="about-overview" className="py-16 md:py-24 bg-white relative">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="fade" delay={0.2}>
-            <div className="max-w-5xl mx-auto">
-              {/* What is it? Section */}
-              <div className="mb-8">
-                <div className="bg-primary text-primary-foreground px-6 py-3 rounded-t-lg">
-                  <h2 className="font-heading font-bold text-xl md:text-2xl">What is it?</h2>
-                </div>
-                <div className="bg-primary/5 px-6 py-6 rounded-b-lg border-l-4 border-primary">
-                  <p className="text-foreground/90 leading-relaxed text-base md:text-lg">
-                    SYPE is a ministry that encompasses alumni and students who are part of Seventh-day Adventists' Associations that operate in public Universities in Kigali, grouped in the evangelical district of ASSA Kigali, and welcomes partnership with others who want to participate in evangelism.
-                  </p>
-                </div>
-              </div>
-
-              {/* PURPOSE Section */}
-              <div className="mb-8">
-                <div className="bg-primary text-primary-foreground px-6 py-3 rounded-t-lg">
-                  <h2 className="font-heading font-bold text-xl md:text-2xl">PURPOSE</h2>
-                </div>
-                <div className="bg-primary/5 px-6 py-6 rounded-b-lg border-l-4 border-primary">
-                  <p className="text-foreground/90 leading-relaxed text-base md:text-lg">
-                    To connect and equip young SDA professionals to regularly and actively have part in Evangelism, through their different professions and talents supporting the SDA Church's mission of sharing the Three Angels' Messages of God's love and grace to the world in preparation for His soon return.
-                  </p>
-                </div>
-              </div>
-
-              {/* MISSION Section */}
-              <div className="mb-8">
-                <div className="bg-primary text-primary-foreground px-6 py-3 rounded-t-lg">
-                  <h2 className="font-heading font-bold text-xl md:text-2xl">MISSION</h2>
-                </div>
-                <div className="bg-primary/5 px-6 py-6 rounded-b-lg border-l-4 border-primary">
-                  <p className="text-foreground/90 leading-relaxed text-base md:text-lg">
-                    To enable young professionals in the church to engage in missionary work through evangelical projects that involve their professions and talents.
-                  </p>
-                </div>
-              </div>
-
-              {/* WhatsApp Training Group Link */}
-              <div className="mt-12 bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg p-6 border-2 border-green-500/30">
-                <div className="flex flex-col md:flex-row items-center gap-4">
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-                      <MessageCircle className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-heading font-bold text-lg text-primary mb-1">
-                        Join Our Training Program
-                      </h3>
-                      <p className="text-sm text-foreground/70">
-                        Connect with other members on WhatsApp
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    asChild
-                    className="bg-green-500 hover:bg-green-600 text-white px-6 py-6 text-base font-semibold rounded-lg whitespace-nowrap"
-                  >
-                    <a
-                      href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Join WhatsApp Group
-                    </a>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </ScrollAnimation>
-        </div>
-      </section>
-
-      {/* History Section */}
-      <section id="about-story" className="py-16 md:py-24 bg-white relative">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-12">
-              Our Story
-            </h2>
-          </ScrollAnimation>
-
-          <div className="max-w-3xl mx-auto relative">
-            {/* Vertical Timeline Line */}
-            <motion.div
-              className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-accent via-secondary to-primary"
-              initial={{ scaleY: 0 }}
-              whileInView={{ scaleY: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.5, ease: "easeInOut" }}
-            />
-
-            <StaggerContainer
-              className="space-y-8 text-foreground/80 leading-relaxed"
-              staggerDelay={0.4}
-              direction="left"
-              detectScrollDirection
-            >
-              {/* Timeline Item 1 */}
-              <motion.div
-                className="relative pl-8"
-                whileHover={{ x: 10 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="absolute left-0 top-0 w-4 h-4 bg-accent rounded-full border-4 border-white shadow-lg"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, delay: 0.6 }}
-                  whileHover={{ scale: 1.3 }}
-                />
-                <motion.div
-                  className="border-l-4 border-accent pl-6 py-4 rounded-r-lg bg-accent/5 hover:bg-accent/10 transition-colors"
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.4 }}
-                >
-                  <h3 className="font-heading font-bold text-xl text-primary mb-3">
-                    The Beginning: 2019
-                  </h3>
-                  <p>
-                    SYPE Ministry emerged from evangelistic efforts within ASA UR
-                    Nyarugenge (formerly ASA KIST/KHI), where house-to-house
-                    evangelism and mission camps were regularly conducted. The
-                    ministry began with dedicated members sharing the Gospel
-                    systematically and organically through their professional
-                    talents.
-                  </p>
-                </motion.div>
-              </motion.div>
-
-              {/* Timeline Item 2 */}
-              <motion.div
-                className="relative pl-8"
-                whileHover={{ x: 10 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="absolute left-0 top-0 w-4 h-4 bg-secondary rounded-full border-4 border-white shadow-lg"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, delay: 1.0 }}
-                  whileHover={{ scale: 1.3 }}
-                />
-                <motion.div
-                  className="border-l-4 border-secondary pl-6 py-4 rounded-r-lg bg-secondary/5 hover:bg-secondary/10 transition-colors"
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.4 }}
-                >
-                  <h3 className="font-heading font-bold text-xl text-primary mb-3">
-                    The Catalyst: August 2019
-                  </h3>
-                  <p>
-                    During a mission camp held in Nyacyonga in August 2019, led by
-                    Mugisha Faustin (ASI Ministry member), young men and women
-                    raised important concerns about the lack of continuity and
-                    structure in evangelism efforts. This discussion sparked the
-                    vision for a more organized, sustainable approach to ministry.
-                  </p>
-                </motion.div>
-              </motion.div>
-
-              {/* Timeline Item 3 */}
-              <motion.div
-                className="relative pl-8"
-                whileHover={{ x: 10 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="absolute left-0 top-0 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-lg"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, delay: 1.4 }}
-                  whileHover={{ scale: 1.3 }}
-                />
-                <motion.div
-                  className="border-l-4 border-primary pl-6 py-4 rounded-r-lg bg-primary/5 hover:bg-primary/10 transition-colors"
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 1.2 }}
-                >
-                  <h3 className="font-heading font-bold text-xl text-primary mb-3">
-                    Official Establishment: September 14, 2019
-                  </h3>
-                  <p>
-                    The first official SYPE Ministry meeting was held on September
-                    14, 2019, bringing together committed young professionals to
-                    establish structured, consistent, and impactful evangelism. This
-                    marked the formal founding of SYPE as an organized ministry
-                    dedicated to mobilizing young SDA professionals.
-                  </p>
-                </motion.div>
-              </motion.div>
-
-              {/* Timeline Item 4 */}
-              <motion.div
-                className="relative pl-8"
-                whileHover={{ x: 10 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="absolute left-0 top-0 w-4 h-4 bg-accent rounded-full border-4 border-white shadow-lg"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, delay: 1.8 }}
-                  whileHover={{ scale: 1.3 }}
-                />
-                <motion.div
-                  className="border-l-4 border-accent pl-6 py-4 rounded-r-lg bg-accent/5 hover:bg-accent/10 transition-colors"
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 1.6 }}
-                >
-                  <h3 className="font-heading font-bold text-xl text-primary mb-3">
-                    Official Activities Launch: April 2020
-                  </h3>
-                  <p>
-                    Official activities were launched in April 2020, shortly after
-                    COVID-19 arrived in Rwanda. Despite these challenging
-                    circumstances, SYPE adapted and began producing innovative
-                    evangelism content and materials to reach people through digital
-                    channels.
-                  </p>
-                </motion.div>
-              </motion.div>
-
-              {/* Timeline Item 5 */}
-              <motion.div
-                className="relative pl-8"
-                whileHover={{ x: 10 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="absolute left-0 top-0 w-4 h-4 bg-secondary rounded-full border-4 border-white shadow-lg"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, delay: 2.2 }}
-                  whileHover={{ scale: 1.3 }}
-                />
-                <motion.div
-                  className="border-l-4 border-secondary pl-6 py-4 rounded-r-lg bg-secondary/5 hover:bg-secondary/10 transition-colors"
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 2.0 }}
-                >
-                  <h3 className="font-heading font-bold text-xl text-primary mb-3">
-                    Growth & Innovation
-                  </h3>
-                  <p>
-                    From small beginnings, SYPE has grown into a dynamic ministry
-                    producing posters, videos, written content, evangelistic
-                    missions, prayer programs, and digital outreach. The ministry
-                    remains open to innovative methods of evangelism, always seeking
-                    to reach more people with the Gospel message through various
-                    media platforms and outreach initiatives.
-                  </p>
-                </motion.div>
-              </motion.div>
-            </StaggerContainer>
-          </div>
-        </div>
-      </section>
-
-      {/* Leadership Message Section */}
-      <section id="about-leadership-message" className="py-16 md:py-24 bg-muted/30 relative overflow-hidden">
-        <motion.div
-          className="absolute inset-0 opacity-5"
-          animate={{
-            background: [
-              "radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%)",
-              "radial-gradient(circle at 80% 50%, rgba(147, 51, 234, 0.1) 0%, transparent 50%)",
-              "radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%)",
-            ],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+      <div id="about-hero">
+        <PageHero
+          title="Our Journey"
+          description="The history and growth of SYPE Ministry—from humble beginnings to impactful evangelism."
         />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl mx-auto">
-            <ScrollAnimation direction="right" delay={0.2}>
-              <motion.blockquote
-                className="border-l-4 border-primary pl-6 py-4 mb-8 relative"
-                whileHover={{ borderColor: "rgba(59, 130, 246, 0.8)", x: 5 }}
-                transition={{ duration: 0.3 }}
-              >
-                <motion.div
-                  className="absolute -left-2 top-0 bottom-0 w-1 bg-primary rounded-full"
-                  initial={{ scaleY: 0 }}
-                  whileInView={{ scaleY: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: 0.4 }}
-                />
-                <motion.p
-                  className="text-2xl font-serif italic text-foreground mb-4"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.6 }}
-                >
-                  "Though we never imagined managing large-scale projects, today
-                  we handle initiatives worth over 200,000 RWF—and we are
-                  preparing for projects worth millions."
-                </motion.p>
-                <motion.footer
-                  className="text-lg font-semibold text-primary"
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 1.0 }}
-                >
-                  — Elder Ndacyayishima Justin, President (Alumni Coordination)
-                </motion.footer>
-              </motion.blockquote>
-            </ScrollAnimation>
-            <ScrollAnimation direction="fade" delay={0.8}>
-              <p className="text-foreground/70 leading-relaxed">
-                This testament reflects the remarkable growth and vision of SYPE
-                Ministry. What began as a desire to bring structure to evangelism
-                has blossomed into a significant ministry producing and managing
-                substantial evangelical projects that impact communities across
-                Kigali and beyond.
-              </p>
-            </ScrollAnimation>
-          </div>
-        </div>
-      </section>
+      </div>
 
-      {/* Core Values Section */}
-      <section id="about-values" className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="scale" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-              Our Core Values
-            </h2>
-          </ScrollAnimation>
+      {/* About SYPE — white editorial strip */}
+      <StripSection id="about-overview" label="About SYPE" tone="white">
+        <SectionIntro title="What is it?" />
 
-          <StaggerContainer
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto"
-            staggerDelay={0.3}
-            direction="up"
-          >
-            <HoverAnimation scale={1.05} y={-8}>
-              <motion.div
-                className="text-center bg-gradient-to-br from-white to-primary/5 rounded-xl p-6 border border-primary/20 hover:border-primary/40 transition-all"
-                whileHover={{
-                  boxShadow: "0 20px 40px rgba(59, 130, 246, 0.15)",
-                  rotateY: 5,
-                }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="flex justify-center mb-6"
-                  whileHover={{ rotate: 360 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <motion.div
-                    className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center"
-                    whileHover={{ scale: 1.2, backgroundColor: "rgba(59, 130, 246, 0.2)" }}
-                  >
-                    <History className="w-8 h-8 text-primary" />
-                  </motion.div>
-                </motion.div>
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Structured Organization
-                </h3>
-                <p className="text-foreground/70">
-                  Everything done according to well-matured plans and systems,
-                  trusting God with our sacred work.
-                </p>
-              </motion.div>
-            </HoverAnimation>
-
-            <HoverAnimation scale={1.05} y={-8}>
-              <motion.div
-                className="text-center bg-gradient-to-br from-white to-secondary/5 rounded-xl p-6 border border-secondary/20 hover:border-secondary/40 transition-all"
-                whileHover={{
-                  boxShadow: "0 20px 40px rgba(147, 51, 234, 0.15)",
-                  rotateY: -5,
-                }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="flex justify-center mb-6"
-                  whileHover={{ rotate: -360 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <motion.div
-                    className="w-16 h-16 bg-secondary/10 rounded-lg flex items-center justify-center"
-                    whileHover={{ scale: 1.2, backgroundColor: "rgba(147, 51, 234, 0.2)" }}
-                  >
-                    <Users className="w-8 h-8 text-secondary" />
-                  </motion.div>
-                </motion.div>
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Youth Empowerment
-                </h3>
-                <p className="text-foreground/70">
-                  Recognizing young professionals as the potential of the church,
-                  equipping them for active ministry.
-                </p>
-              </motion.div>
-            </HoverAnimation>
-
-            <HoverAnimation scale={1.05} y={-8}>
-              <motion.div
-                className="text-center bg-gradient-to-br from-white to-accent/5 rounded-xl p-6 border border-accent/20 hover:border-accent/40 transition-all"
-                whileHover={{
-                  boxShadow: "0 20px 40px rgba(251, 191, 36, 0.15)",
-                  rotateY: 5,
-                }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <motion.div
-                  className="flex justify-center mb-6"
-                  whileHover={{ rotate: 360, scale: 1.1 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <motion.div
-                    className="w-16 h-16 bg-accent/30 rounded-lg flex items-center justify-center"
-                    whileHover={{ scale: 1.2, backgroundColor: "rgba(251, 191, 36, 0.4)" }}
-                  >
-                    <Zap className="w-8 h-8 text-accent-foreground" />
-                  </motion.div>
-                </motion.div>
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Innovation & Excellence
-                </h3>
-                <p className="text-foreground/70">
-                  Using God-given talents and professions creatively to spread the
-                  Gospel through various media and methods.
-                </p>
-              </motion.div>
-            </HoverAnimation>
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* Committee Structure Section */}
-      <section id="about-committee" className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-12">
-              Leadership & Departments
-            </h2>
-          </ScrollAnimation>
-
-          <div className="max-w-4xl mx-auto">
-            <ScrollAnimation direction="fade" delay={0.4}>
-              <p className="text-foreground/70 text-lg mb-8 leading-relaxed">
-                SYPE is led by a dedicated transitional committee with clear roles
-                and responsibilities. Each department works together to fulfill
-                our mission of equipping young professionals for effective
-                evangelism.
-              </p>
-            </ScrollAnimation>
-
-            <StaggerContainer
-              className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12"
-              staggerDelay={0.15}
-              direction="up"
-              detectScrollDirection
-            >
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Communication Department
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Responsible for public relations, member recruitment, formal announcements, and external communication.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Public Evangelism Department
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Focused on organizing and conducting evangelistic activities, outreach programs, and mission camps.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Fellowship Department
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Responsible for fostering spiritual growth, building relationships, and creating a supportive community among members.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Prayers Department
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    In charge of prayer ministry, intercessory prayer, and spiritual support for members and ministry activities.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Video Preparation
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Responsible for creating, editing, and producing video content for ministry use, including sermons, teachings, and promotional materials.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Poster Preparation
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    In charge of designing and creating visual materials including posters, graphics, flyers, and promotional content.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Publishing Preparation
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Responsible for preparing, editing, and publishing written content including articles, newsletters, and documentation.
-                  </p>
-                </div>
-              </HoverAnimation>
-
-              <HoverAnimation scale={1.02} y={-5}>
-                <div className="bg-white rounded-lg p-6 border border-border hover:border-primary/50 hover:shadow-lg transition-all flex flex-col min-h-[150px]">
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Health Department
-                  </h3>
-                  <p className="text-foreground/70 text-sm">
-                    Focused on promoting health and wellness through education, health programs, and lifestyle counseling based on Adventist health principles.
-                  </p>
-                </div>
-              </HoverAnimation>
-            </StaggerContainer>
-          </div>
-        </div>
-      </section>
-
-      {/* Committee Members Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-4">
-              Committee Members
-            </h2>
-            <p className="text-foreground/70 text-center max-w-2xl mx-auto mb-12">
-              Meet our dedicated leadership team serving SYPE Ministry
-            </p>
-          </ScrollAnimation>
-
-          {loading ? (
-            <LoadingState message="Loading committee members..." icon={Users} />
-          ) : committeeMembers.length === 0 ? (
-            <p className="text-center text-muted-foreground py-12">No committee members found.</p>
-          ) : (
-            <>
-              {/* Leadership Team */}
-              {leadershipTeam.length > 0 && (
-                <div className="mb-12">
-                  <ScrollAnimation direction="fade" delay={0.4}>
-                    <h3 className="font-heading font-semibold text-2xl text-primary mb-6 text-center">
-                      Leadership Team
+        <div className="mt-9 space-y-5">
+          {principles.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.label} direction="up" delay={i * 0.08}>
+                <article className="asi-panel group flex flex-col gap-5 p-6 md:flex-row md:items-start md:p-8">
+                  <div className="flex shrink-0 items-center gap-4 md:w-44 md:flex-col md:items-start md:gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
+                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="asi-display text-xl uppercase tracking-wide text-navy md:text-[1.35rem]">
+                      {item.label}
                     </h3>
-                  </ScrollAnimation>
-                  <StaggerContainer
-                    className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto gap-8 mb-8"
-                    staggerDelay={0.15}
-                    direction="up"
-                  detectScrollDirection
-                >
-                  {leadershipTeam.map((member) => (
-                    <HoverAnimation key={member.id} scale={1.02} y={-5}>
-                      <Card className="h-full border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center">
-                            {/* Image */}
-                            {member.image ? (
-                              <img
-                                src={member.image}
-                                alt={member.name}
-                                className="w-full max-w-[240px] aspect-[3/4] rounded-xl object-cover mb-4 border-4 border-primary/20 shadow-lg"
-                              />
-                            ) : (
-                              <div className="w-full max-w-[240px] aspect-[3/4] rounded-xl bg-primary/10 flex items-center justify-center mb-4 border-4 border-primary/20 shadow-inner">
-                                <UserCircle className="w-24 h-24 text-primary/60" />
-                              </div>
-                            )}
-                            {/* Position */}
-                            <h4 className="font-heading font-bold text-xl text-primary mb-2">
-                              {member.position}
-                            </h4>
-                            {/* Name */}
-                            <p className="font-semibold text-lg text-foreground mb-2">
-                              {member.name}
-                            </p>
-                            {/* Church Location */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70 mb-2">
-                              <MapPin className="w-4 h-4" />
-                              <span>{member.church.replace(/ASSA UR (NYARUGENGE|GIKONDO)/gi, (match, p1) => `ASA UR ${p1}`)}</span>
-                            </div>
-                            {/* Phone */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70">
-                              <Phone className="w-4 h-4" />
-                              <a href={`tel:+250${member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}`} className="hover:text-primary transition-colors">
-                                +250{member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}
-                              </a>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </HoverAnimation>
-                  ))}
-                </StaggerContainer>
-              </div>
-            )}
-
-            {/* Team & Department Heads */}
-            {teamHeads.length > 0 && (
-              <div>
-                <ScrollAnimation direction="fade" delay={0.4}>
-                  <h3 className="font-heading font-semibold text-2xl text-primary mb-6 text-center">
-                    Team & Department Heads
-                  </h3>
-                </ScrollAnimation>
-                <StaggerContainer
-                  className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto gap-8"
-                  staggerDelay={0.15}
-                  direction="up"
-                  detectScrollDirection
-                >
-                  {teamHeads.map((member) => (
-                    <HoverAnimation key={member.id} scale={1.02} y={-5}>
-                      <Card className="h-full border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center">
-                            {/* Image */}
-                            {member.image ? (
-                              <img
-                                src={member.image}
-                                alt={member.name}
-                                className="w-full max-w-[240px] aspect-[3/4] rounded-xl object-cover mb-4 border-4 border-primary/20 shadow-lg"
-                              />
-                            ) : (
-                              <div className="w-full max-w-[240px] aspect-[3/4] rounded-xl bg-primary/10 flex items-center justify-center mb-4 border-4 border-primary/20 shadow-inner">
-                                <UserCircle className="w-24 h-24 text-primary/60" />
-                              </div>
-                            )}
-                            {/* Position */}
-                            <h4 className="font-heading font-bold text-xl text-primary mb-2">
-                              {member.position}
-                            </h4>
-                            {/* Name */}
-                            <p className="font-semibold text-lg text-foreground mb-2">
-                              {member.name}
-                            </p>
-                            {/* Church Location */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70 mb-2">
-                              <MapPin className="w-4 h-4" />
-                              <span>{member.church.replace(/ASSA UR (NYARUGENGE|GIKONDO)/gi, (match, p1) => `ASA UR ${p1}`)}</span>
-                            </div>
-                            {/* Phone */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70">
-                              <Phone className="w-4 h-4" />
-                              <a href={`tel:+250${member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}`} className="hover:text-primary transition-colors">
-                                +250{member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}
-                              </a>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </HoverAnimation>
-                  ))}
-                </StaggerContainer>
-              </div>
-            )}
-
-            {/* Auditors Team */}
-            {auditorsTeam.length > 0 && (
-              <div className="mt-12">
-                <ScrollAnimation direction="fade" delay={0.4}>
-                  <h3 className="font-heading font-semibold text-2xl text-primary mb-6 text-center">
-                    Auditors Team
-                  </h3>
-                </ScrollAnimation>
-                <StaggerContainer
-                  className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto gap-8"
-                  staggerDelay={0.15}
-                  direction="up"
-                  detectScrollDirection
-                >
-                  {auditorsTeam.map((member) => (
-                    <HoverAnimation key={member.id} scale={1.02} y={-5}>
-                      <Card className="h-full border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center">
-                            {/* Image */}
-                            {member.image ? (
-                              <img
-                                src={member.image}
-                                alt={member.name}
-                                className="w-full max-w-[240px] aspect-[3/4] rounded-xl object-cover mb-4 border-4 border-primary/20 shadow-lg"
-                              />
-                            ) : (
-                              <div className="w-full max-w-[240px] aspect-[3/4] rounded-xl bg-primary/10 flex items-center justify-center mb-4 border-4 border-primary/20 shadow-inner">
-                                <UserCircle className="w-24 h-24 text-primary/60" />
-                              </div>
-                            )}
-                            {/* Position */}
-                            <h4 className="font-heading font-bold text-xl text-primary mb-2">
-                              {member.position}
-                            </h4>
-                            {/* Name */}
-                            <p className="font-semibold text-lg text-foreground mb-2">
-                              {member.name}
-                            </p>
-                            {/* Church Location */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70 mb-2">
-                              <MapPin className="w-4 h-4" />
-                              <span>{member.church.replace(/ASSA UR (NYARUGENGE|GIKONDO)/gi, (match, p1) => `ASA UR ${p1}`)}</span>
-                            </div>
-                            {/* Phone */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70">
-                              <Phone className="w-4 h-4" />
-                              <a href={`tel:+250${member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}`} className="hover:text-primary transition-colors">
-                                +250{member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}
-                              </a>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </HoverAnimation>
-                  ))}
-                </StaggerContainer>
-              </div>
-            )}
-
-            {/* ASA Representatives */}
-            {asaRepresentatives.length > 0 && (
-              <div className="mt-12">
-                <ScrollAnimation direction="fade" delay={0.4}>
-                  <h3 className="font-heading font-semibold text-2xl text-primary mb-6 text-center">
-                    ASA Representatives
-                  </h3>
-                </ScrollAnimation>
-                <StaggerContainer
-                  className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto gap-8"
-                  staggerDelay={0.15}
-                  direction="up"
-                  detectScrollDirection
-                >
-                  {asaRepresentatives.map((member) => (
-                    <HoverAnimation key={member.id} scale={1.02} y={-5}>
-                      <Card className="h-full border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center">
-                            {/* Image */}
-                            {member.image ? (
-                              <img
-                                src={member.image}
-                                alt={member.name}
-                                className="w-full max-w-[240px] aspect-[3/4] rounded-xl object-cover mb-4 border-4 border-primary/20 shadow-lg"
-                              />
-                            ) : (
-                              <div className="w-full max-w-[240px] aspect-[3/4] rounded-xl bg-primary/10 flex items-center justify-center mb-4 border-4 border-primary/20 shadow-inner">
-                                <UserCircle className="w-24 h-24 text-primary/60" />
-                              </div>
-                            )}
-                            {/* Position */}
-                            <h4 className="font-heading font-bold text-xl text-primary mb-2">
-                              {member.position}
-                            </h4>
-                            {/* Name */}
-                            <p className="font-semibold text-lg text-foreground mb-2">
-                              {member.name}
-                            </p>
-                            {/* Church Location */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70 mb-2">
-                              <MapPin className="w-4 h-4" />
-                              <span>{member.church.replace(/ASSA UR (NYARUGENGE|GIKONDO)/gi, (match, p1) => `ASA UR ${p1}`)}</span>
-                            </div>
-                            {/* Phone */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70">
-                              <Phone className="w-4 h-4" />
-                              <a href={`tel:+250${member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}`} className="hover:text-primary transition-colors">
-                                +250{member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}
-                              </a>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </HoverAnimation>
-                  ))}
-                </StaggerContainer>
-              </div>
-            )}
-
-            {/* Board of Counsellors */}
-            {boardCounsellors.length > 0 && (
-              <div className="mt-12">
-                <ScrollAnimation direction="fade" delay={0.4}>
-                  <h3 className="font-heading font-semibold text-2xl text-primary mb-6 text-center">
-                    Board of Counsellors
-                  </h3>
-                </ScrollAnimation>
-                <StaggerContainer
-                  className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto gap-8"
-                  staggerDelay={0.15}
-                  direction="up"
-                  detectScrollDirection
-                >
-                  {boardCounsellors.map((member) => (
-                    <HoverAnimation key={member.id} scale={1.02} y={-5}>
-                      <Card className="h-full border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center">
-                            {/* Image */}
-                            {member.image ? (
-                              <img
-                                src={member.image}
-                                alt={member.name}
-                                className="w-full max-w-[240px] aspect-[3/4] rounded-xl object-cover mb-4 border-4 border-primary/20 shadow-lg"
-                              />
-                            ) : (
-                              <div className="w-full max-w-[240px] aspect-[3/4] rounded-xl bg-primary/10 flex items-center justify-center mb-4 border-4 border-primary/20 shadow-inner">
-                                <UserCircle className="w-24 h-24 text-primary/60" />
-                              </div>
-                            )}
-                            {/* Position */}
-                            <h4 className="font-heading font-bold text-xl text-primary mb-2">
-                              {member.position}
-                            </h4>
-                            {/* Name */}
-                            <p className="font-semibold text-lg text-foreground mb-2">
-                              {member.name}
-                            </p>
-                            {/* Church Location */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70 mb-2">
-                              <MapPin className="w-4 h-4" />
-                              <span>{member.church.replace(/ASSA UR (NYARUGENGE|GIKONDO)/gi, (match, p1) => `ASA UR ${p1}`)}</span>
-                            </div>
-                            {/* Phone */}
-                            <div className="flex items-center gap-2 text-sm text-foreground/70">
-                              <Phone className="w-4 h-4" />
-                              <a href={`tel:+250${member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}`} className="hover:text-primary transition-colors">
-                                +250{member.phone.startsWith("0") ? member.phone.substring(1) : member.phone}
-                              </a>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </HoverAnimation>
-                  ))}
-                </StaggerContainer>
-              </div>
-            )}
-            </>
-          )}
+                  </div>
+                  <div className="min-w-0 flex-1 border-t border-[#efe9dd] pt-4 md:border-l md:border-t-0 md:pl-7 md:pt-0">
+                    <p className="text-[0.98rem] leading-relaxed text-slate-600">{item.text}</p>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
-      </section>
 
-      {/* FAQs Section */}
-      <section id="about-faqs" className="py-16 md:py-24 bg-white scroll-mt-20">
-        <div className="container mx-auto px-4">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-foreground/70 text-lg text-center max-w-2xl mx-auto mb-12">
-            Find answers to common questions about SYPE Ministry, membership, activities, and more.
-          </p>
-          <div className="flex justify-center mb-12">
-            <motion.a
-              href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full bg-green-500 px-6 py-3 text-sm md:text-base font-semibold text-white shadow-lg hover:bg-green-600 transition-colors"
-              animate={{ scale: [1, 1.06, 1], boxShadow: ["0 0 0 rgba(0,0,0,0)", "0 0 24px rgba(34,197,94,0.6)", "0 0 0 rgba(0,0,0,0)"] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            >
-              Click here to join training WhatsApp group
-            </motion.a>
-          </div>
+        <div className="mt-12">
+          <WhatsAppTrainingCard />
+        </div>
+      </StripSection>
 
-          <div className="max-w-4xl mx-auto space-y-6">
-            {aboutFaqs.map((category, categoryIndex) => (
-              <Card key={categoryIndex}>
-                <CardHeader>
-                  <CardTitle className="text-xl">{category.category}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Accordion type="single" collapsible className="w-full">
-                    {category.questions.map((faq, faqIndex) => (
-                      <AccordionItem
-                        key={faqIndex}
-                        value={`item-${categoryIndex}-${faqIndex}`}
-                      >
-                        <AccordionTrigger className="text-left font-semibold">
-                          {faq.q}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-foreground/80 leading-relaxed">
-                          {faq.a}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </CardContent>
-              </Card>
+      {/* History — ivory timeline strip */}
+      <StripSection id="about-story" label="Our Story" tone="ivory">
+        <SectionIntro
+          title="Our Story"
+          description="A journey of faith, structure, and innovation—from the first mission camps to a dynamic media-driven ministry."
+        />
+
+        <div className="relative mt-10 max-w-3xl">
+          <div className="absolute bottom-0 left-[7px] top-0 w-[2px] bg-gradient-to-b from-accent via-secondary to-primary md:left-[9px]" />
+          <div className="space-y-6">
+            {timeline.map((item, i) => (
+              <Reveal key={item.title} direction="right" delay={Math.min(i, 4) * 0.06}>
+                <div className="relative pl-9 md:pl-12">
+                  <span
+                    className={`absolute left-0 top-5 flex h-4 w-4 items-center justify-center rounded-full border-[3px] border-[#f5f3ee] ${item.dot} md:h-5 md:w-5`}
+                  />
+                  <div
+                    className={`rounded-sm border-l-4 bg-white p-5 shadow-[0_12px_30px_-24px_rgba(23,43,69,0.4)] transition-transform duration-300 hover:translate-x-1.5 md:p-6 ${item.accent}`}
+                  >
+                    <h3 className="asi-display text-lg text-navy md:text-xl">{item.title}</h3>
+                    <p className="mt-2 text-[0.93rem] leading-relaxed text-slate-600">{item.text}</p>
+                  </div>
+                </div>
+              </Reveal>
             ))}
+          </div>
+        </div>
+      </StripSection>
 
-            <div className="text-center pt-6">
-              <p className="text-foreground/70 mb-4">
-                Still have questions? We're here to help!
+      {/* Leadership Message — navy quote band */}
+      <section
+        id="about-leadership-message"
+        className="relative scroll-mt-20 overflow-hidden bg-[#172b45] py-16 md:py-20"
+      >
+        <div className="asi-dots pointer-events-none absolute inset-0 opacity-50" />
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
+        <div className="asi-shell relative">
+          <div className="mx-auto max-w-3xl">
+            <Reveal direction="up">
+              <span className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-accent">
+                <Quote className="h-7 w-7" />
+              </span>
+              <blockquote>
+                <p className="asi-display text-2xl leading-snug !text-white md:text-[2rem]">
+                  &ldquo;Though we never imagined managing large-scale projects, today we handle
+                  initiatives worth over 200,000 RWF—and we are preparing for projects worth
+                  millions.&rdquo;
+                </p>
+                <footer className="mt-6 border-t border-white/15 pt-4 font-ui text-sm font-bold uppercase tracking-[0.14em] text-accent">
+                  — Elder Ndacyayishima Justin, President (Alumni Coordination)
+                </footer>
+              </blockquote>
+            </Reveal>
+            <Reveal direction="up" delay={0.12}>
+              <p className="mt-7 text-[0.98rem] leading-relaxed text-white/85">
+                This testament reflects the remarkable growth and vision of SYPE Ministry. What
+                began as a desire to bring structure to evangelism has blossomed into a
+                significant ministry producing and managing substantial evangelical projects
+                that impact communities across Kigali and beyond.
               </p>
-              <Button
-                asChild
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-              >
-                <Link to="/faqs#faqs">View All FAQs</Link>
-              </Button>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 md:py-24 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl mb-6">
-            Be Part of Our Story
-          </h2>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-            Join SYPE Ministry and contribute your talents and profession to
-            spreading the Gospel effectively across communities.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              asChild
-              className="bg-accent text-accent-foreground hover:bg-accent/90 px-8 py-6 text-base font-semibold rounded-lg"
-            >
-              <Link to="/membership">Join SYPE Today</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-white text-black bg-white hover:bg-black hover:text-white px-8 py-6 text-base font-semibold rounded-lg"
-            >
-              <Link to="/contact">Contact Us</Link>
-            </Button>
-          </div>
+      {/* Core Values — parchment strip */}
+      <StripSection id="about-values" label="Core Values" tone="parchment">
+        <SectionIntro title="Our Core Values" align="center" />
+
+        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
+          {coreValues.map((value, i) => {
+            const Icon = value.icon;
+            return (
+              <Reveal key={value.title} direction="up" delay={i * 0.08} className="h-full">
+                <div className="asi-panel flex h-full flex-col items-center p-7 text-center">
+                  <span
+                    className={`mb-5 flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-500 hover:rotate-[-8deg] ${value.tile}`}
+                  >
+                    <Icon className="h-8 w-8" strokeWidth={1.6} />
+                  </span>
+                  <h3 className="asi-display text-xl text-navy">{value.title}</h3>
+                  <p className="mt-2.5 text-[0.92rem] leading-relaxed text-slate-600">{value.text}</p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
-      </section>
+      </StripSection>
+
+      {/* Committee Structure / Departments — mist strip */}
+      <StripSection id="about-committee" label="Leadership & Departments" tone="mist">
+        <SectionIntro
+          title="Leadership & Departments"
+          description="SYPE is led by a dedicated transitional committee with clear roles and responsibilities. Each department works together to fulfill our mission of equipping young professionals for effective evangelism."
+        />
+
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {departments.map((dept, i) => (
+            <Reveal key={dept.title} direction="up" delay={Math.min(i, 5) * 0.05} className="h-full">
+              <article className="asi-panel group flex h-full flex-col p-5">
+                <h3 className="font-ui text-[0.98rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+                  {dept.title}
+                </h3>
+                <p className="mt-2 text-[0.86rem] leading-relaxed text-slate-600">{dept.text}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal direction="up" delay={0.1}>
+          <div className="mt-8 flex flex-col items-start gap-4 rounded-sm border border-[#dde5e0] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-sage" strokeWidth={1.8} />
+              <p className="text-[0.93rem] leading-relaxed text-slate-600">
+                Explore each department in detail and see how our teams serve together.
+              </p>
+            </div>
+            <Link
+              to="/departments"
+              className="asi-outline-light-btn shrink-0 !py-2.5 !text-[0.72rem]"
+            >
+              Our Departments
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
+      </StripSection>
+
+      {/* Committee Members — white strip */}
+      <StripSection label="Committee" tone="white">
+        <SectionIntro
+          title="Committee Members"
+          description="Meet our dedicated leadership team serving SYPE Ministry"
+        />
+
+        {loading ? (
+          <div className="mt-10">
+            <LoadingState message="Loading committee members..." icon={Users} />
+          </div>
+        ) : committeeMembers.length === 0 ? (
+          <p className="mt-10 rounded-sm border border-dashed border-border bg-[#fbfaf8] px-6 py-12 text-center text-sm text-slate-600">
+            No committee members found.
+          </p>
+        ) : (
+          <div className="mt-10 space-y-12">
+            {memberGroups.map((group) => (
+              <div key={group.title}>
+                <Reveal direction="up">
+                  <div className="mb-6 flex items-center gap-3">
+                    <span className="h-5 w-1 rounded-full bg-accent" />
+                    <h3 className="asi-display text-xl text-navy md:text-2xl">{group.title}</h3>
+                  </div>
+                </Reveal>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.members.map((member, i) => (
+                    <Reveal
+                      key={member.id}
+                      direction="up"
+                      delay={Math.min(i, 5) * 0.05}
+                      className="h-full"
+                    >
+                      <MemberCard member={member} />
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </StripSection>
+
+      {/* FAQs — ivory strip */}
+      <StripSection id="about-faqs" label="FAQs" tone="ivory" className="scroll-mt-20">
+        <SectionIntro
+          title="Frequently Asked Questions"
+          description="Find answers to common questions about SYPE Ministry, membership, activities, and more."
+        />
+
+        <div className="mt-10 max-w-4xl space-y-5">
+          {aboutFaqs.map((category, categoryIndex) => (
+            <Reveal key={categoryIndex} direction="up" delay={Math.min(categoryIndex, 4) * 0.05}>
+              <div className="overflow-hidden rounded-sm border border-[#e7e0d4] bg-white">
+                <div className="flex items-center gap-3 border-b border-[#efe9dd] bg-[#fbfaf7] px-5 py-4 md:px-7">
+                  <span className="h-5 w-1 shrink-0 rounded-full bg-accent" />
+                  <h3 className="asi-display text-xl text-navy md:text-2xl">
+                    {category.category}
+                  </h3>
+                </div>
+                <div className="divide-y divide-[#efe9dd] px-5 md:px-7">
+                  {category.questions.map((faq, faqIndex) => (
+                    <details key={faqIndex} className="group py-1">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-ui text-[0.96rem] font-semibold text-navy transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+                        <span>{faq.q}</span>
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-open:rotate-180">
+                          <ChevronDown className="h-4 w-4" />
+                        </span>
+                      </summary>
+                      <div className="pb-5 pr-8 text-[0.93rem] leading-relaxed text-slate-600">
+                        {faq.a}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+
+          <Reveal direction="up" delay={0.1}>
+            <div className="flex flex-col items-center gap-4 pt-4 text-center">
+              <p className="text-sm text-slate-600">
+                Still have questions? We&apos;re here to help!
+              </p>
+              <Link
+                to="/faqs"
+                className="asi-outline-light-btn !py-2.5 !text-[0.72rem]"
+              >
+                View All FAQs
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </StripSection>
+
+      {/* CTA */}
+      <CtaBand
+        title="Be Part of Our Story"
+        description="Join SYPE Ministry and contribute your talents and profession to spreading the Gospel effectively across communities."
+      >
+        <Link to="/membership" className="asi-gold-btn">
+          Join SYPE Today
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link to="/contact" className="asi-outline-btn">
+          Contact Us
+        </Link>
+      </CtaBand>
     </Layout>
   );
 }

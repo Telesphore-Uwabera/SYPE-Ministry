@@ -1,12 +1,12 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import Navigation from "./Navigation";
 import Footer from "./Footer";
 import BackToTop from "./BackToTop";
 import SEO from "./SEO";
 import MTNPayment from "./MTNPayment";
 import CookieConsent from "./CookieConsent";
-import { cn } from "@/lib/utils";
 
 // Initialize Netlify Identity
 declare global {
@@ -26,7 +26,6 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
-  const [isContactBarVisible, setIsContactBarVisible] = useState(true);
   const location = useLocation();
 
   useEffect(() => {
@@ -188,26 +187,21 @@ export default function Layout({ children }: LayoutProps) {
   const pageSEO = getPageSEO();
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <SEO {...pageSEO} />
-      <Navigation
-        isContactBarVisible={isContactBarVisible}
-        setIsContactBarVisible={setIsContactBarVisible}
-      />
-      <main
-        className={cn(
-          "flex-1 transition-all duration-500",
-          isContactBarVisible
-            ? "pt-[144px] md:pt-[176px]"
-            : "pt-[104px] md:pt-[128px]"
-        )}
+      <Navigation />
+      <motion.main
+        key={location.pathname}
+        className="flex-1"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
-      </main>
+      </motion.main>
       <Footer />
       <BackToTop />
-      {/* Floating MTN Payment - Appears on all pages */}
-      <MTNPayment variant="floating" className="hidden md:block" />
+      <MTNPayment variant="floating" className="hidden lg:block" />
       <CookieConsent />
     </div>
   );

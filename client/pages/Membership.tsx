@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro, CtaBand, WhatsAppTrainingCard } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
 import {
   Users,
   BookOpen,
@@ -10,6 +12,7 @@ import {
   Heart,
   MessageCircle,
   Target,
+  ArrowRight,
 } from "lucide-react";
 
 export default function Membership() {
@@ -48,293 +51,213 @@ export default function Membership() {
     },
   ];
 
+  const eligibility = [
+    {
+      title: "Active SDA Member in ASSA",
+      description:
+        "Our community members come from different SDA churches in ASSA Kigali District and outside the district.",
+    },
+    {
+      title: "Commitment to the Mission",
+      description:
+        "Demonstrate commitment to achieving the goals of SYPE's purpose and mission of equipping professionals for evangelism.",
+    },
+    {
+      title: "Invitation-Based Membership",
+      description:
+        "Any existing SYPE member can invite a committed person to join the ministry, bringing in partners who share our evangelistic vision.",
+    },
+  ];
+
+  const steps = [
+    {
+      label: "Connect",
+      description: "Reach out to an existing SYPE member or contact us directly",
+    },
+    {
+      label: "Learn",
+      description: "Learn more about our mission and commitment",
+    },
+    {
+      label: "Join",
+      description: "Complete membership registration and join our community",
+    },
+    {
+      label: "Engage",
+      description: "Participate in prayers, projects, and ministry activities",
+    },
+  ];
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="font-heading font-bold text-4xl md:text-5xl mb-4">
-            Become a Member
-          </h1>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto">
-            Join a community of young professionals committed to spreading the
-            Gospel through their talents and professions
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Become a Member"
+        description="Join a community of young professionals committed to spreading the Gospel through their talents and professions."
+      />
 
-      {/* Eligibility Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-8">
-              Membership Eligibility
-            </h2>
+      {/* Eligibility — ivory strip */}
+      <StripSection id="eligibility" label="Eligibility" tone="ivory">
+        <SectionIntro
+          title="Membership Eligibility"
+        />
 
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-accent/30">
-                    <CheckCircle2 className="h-6 w-6 text-accent-foreground" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-lg text-primary mb-2">
-                    Active SDA Member in ASSA
-                  </h3>
-                  <p className="text-foreground/70">
-                    Our community members come from different SDA churches in
-                    ASSA Kigali District and outside the district.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-accent/30">
-                    <CheckCircle2 className="h-6 w-6 text-accent-foreground" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-lg text-primary mb-2">
-                    Commitment to the Mission
-                  </h3>
-                  <p className="text-foreground/70">
-                    Demonstrate commitment to achieving the goals of SYPE's
-                    purpose and mission of equipping professionals for
-                    evangelism.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-accent/30">
-                    <CheckCircle2 className="h-6 w-6 text-accent-foreground" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-lg text-primary mb-2">
-                    Invitation-Based Membership
-                  </h3>
-                  <p className="text-foreground/70">
-                    Any existing SYPE member can invite a committed person to
-                    join the ministry, bringing in partners who share our
-                    evangelistic vision.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            Member Benefits
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {benefits.map((benefit, idx) => {
-              const IconComponent = benefit.icon;
-              return (
-                <div
-                  key={idx}
-                  className="bg-white rounded-lg p-6 border border-border hover:shadow-lg transition-shadow"
-                >
-                  <div className="flex justify-center mb-4">
-                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <IconComponent className="w-6 h-6 text-primary" />
-                    </div>
-                  </div>
-                  <h3 className="font-heading font-bold text-lg text-primary text-center mb-2">
-                    {benefit.title}
-                  </h3>
-                  <p className="text-foreground/70 text-center text-sm">
-                    {benefit.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Member Engagement Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-8">
-            Member Engagement
-          </h2>
-
-          <div className="space-y-6">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <MessageCircle className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-xl text-primary">
-                  WhatsApp Community
-                </h3>
-              </div>
-              <p className="text-foreground/70 mb-3 leading-relaxed">
-                Our WhatsApp group is the hub of member communication and
-                coordination, sharing only approved evangelism materials to keep
-                focused and avoid information overload.
-              </p>
-            </div>
-
-            <div className="bg-accent/10 rounded-lg p-6 border-l-4 border-accent">
-              <div className="flex items-center gap-2 mb-3">
-                <Heart className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-lg text-primary">
-                  Daily Prayer & Devotion Program
-                </h3>
-              </div>
-              <p className="text-foreground/70 mb-2">
-                <strong>Time:</strong> Every day, 6:00 AM – 7:00 AM
-              </p>
-              <p className="text-foreground/70 mb-2">
-                <strong>Format:</strong> 1 hour of "Jesus Methods" devotion
-              </p>
-              <p className="text-foreground/70">
-                Members discuss insights from Ellen G. White's "Evangelism
-                (Ivugabutumwa)" and pray about requests together.
-              </p>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold text-xl text-primary">
-                  Project Participation
-                </h3>
-              </div>
-              <p className="text-foreground/70 mb-3 leading-relaxed">
-                Members are invited to participate in various evangelical
-                projects. Those interested volunteer for projects that match
-                their talents and professions, creating a collaborative approach
-                to ministry.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How to Join Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            How to Join
-          </h2>
-
-          <div className="space-y-4">
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                1
-              </div>
-              <div>
-                <p className="text-foreground/70">
-                  <strong>Connect:</strong> Reach out to an existing SYPE member
-                  or contact us directly
+        <div className="mt-9 grid gap-5 md:grid-cols-3">
+          {eligibility.map((item, i) => (
+            <Reveal key={item.title} direction="up" delay={i * 0.08} className="h-full">
+              <div className="asi-panel flex h-full flex-col p-6">
+                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <CheckCircle2 className="h-6 w-6" strokeWidth={1.7} />
+                </span>
+                <h3 className="font-ui text-lg font-bold text-navy">{item.title}</h3>
+                <p className="mt-2 text-[0.92rem] leading-relaxed text-slate-600">
+                  {item.description}
                 </p>
               </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                2
-              </div>
-              <div>
-                <p className="text-foreground/70">
-                  <strong>Learn:</strong> Learn more about our mission and
-                  commitment
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                3
-              </div>
-              <div>
-                <p className="text-foreground/70">
-                  <strong>Join:</strong> Complete membership registration and
-                  join our community
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                4
-              </div>
-              <div>
-                <p className="text-foreground/70">
-                  <strong>Engage:</strong> Participate in prayers, projects, and
-                  ministry activities
-                </p>
-              </div>
-            </div>
-          </div>
+            </Reveal>
+          ))}
         </div>
-      </section>
+      </StripSection>
 
-      {/* CTA Section */}
-      <section className="py-16 md:py-24 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl mb-6">
-            Ready to Join SYPE?
-          </h2>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-            Take the first step toward using your talents and profession for
-            evangelism. Contact us to learn more about membership.
-          </p>
-          <Button
-            asChild
-            className="bg-accent text-accent-foreground hover:bg-accent/90 px-8 py-6 text-base font-semibold rounded-lg"
-          >
-            <Link to="/contact">Get in Touch</Link>
-          </Button>
-        </div>
-      </section>
+      {/* Benefits — mist gradient */}
+      <StripSection id="benefits" label="Benefits" tone="mist">
+        <SectionIntro
+          title="Member Benefits"
+          description="Membership opens the door to training, mentorship, and a community of believers using their professions for the Gospel."
+        />
 
-      {/* WhatsApp Training Group Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
-            <div className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg p-6 border-2 border-green-500/30">
-              <div className="flex flex-col md:flex-row items-center gap-4">
-                <div className="flex items-center gap-3 flex-1">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <MessageCircle className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-heading font-bold text-lg text-primary mb-1">
-                      Join Our Training Program
+        <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {benefits.map((benefit, idx) => {
+            const IconComponent = benefit.icon;
+            return (
+              <Reveal key={idx} direction="up" delay={Math.min(idx, 5) * 0.06} className="h-full">
+                <div className="asi-panel group flex h-full items-start gap-4 p-5">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-[-8deg] group-hover:bg-accent group-hover:text-navy">
+                    <IconComponent className="h-5 w-5" strokeWidth={1.7} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-ui text-[1.02rem] font-bold text-navy transition-colors group-hover:text-primary">
+                      {benefit.title}
                     </h3>
-                    <p className="text-sm text-foreground/70">
-                      Connect with members on WhatsApp for training and discussions
+                    <p className="mt-1 text-[0.88rem] leading-relaxed text-slate-600">
+                      {benefit.description}
                     </p>
                   </div>
                 </div>
-                <Button
-                  asChild
-                  className="bg-green-500 hover:bg-green-600 text-white px-6 py-6 text-base font-semibold rounded-lg whitespace-nowrap"
-                >
-                  <a
-                    href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Join WhatsApp Group
-                  </a>
-                </Button>
+              </Reveal>
+            );
+          })}
+        </div>
+      </StripSection>
+
+      {/* Engagement — parchment strip with three distinct blocks */}
+      <StripSection id="engagement" label="Community" tone="parchment">
+        <SectionIntro title="Member Engagement" />
+
+        <div className="mt-9 space-y-5">
+          <Reveal direction="up">
+            <div className="asi-panel flex flex-col gap-4 p-6 md:flex-row md:items-start md:p-8">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <MessageCircle className="h-6 w-6" strokeWidth={1.7} />
+              </span>
+              <div>
+                <h3 className="asi-display text-xl text-navy">WhatsApp Community</h3>
+                <p className="mt-2 max-w-3xl text-[0.95rem] leading-relaxed text-slate-600">
+                  Our WhatsApp group is the hub of member communication and coordination, sharing
+                  only approved evangelism materials to keep focused and avoid information overload.
+                </p>
               </div>
             </div>
-          </div>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.08}>
+            <div className="relative overflow-hidden rounded-sm border-l-4 border-accent bg-white p-6 md:p-8">
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/20 text-navy">
+                  <Heart className="h-6 w-6" strokeWidth={1.7} />
+                </span>
+                <div>
+                  <h3 className="asi-display text-xl text-navy">Daily Prayer &amp; Devotion Program</h3>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-sm bg-[#f7f3ea] p-4">
+                      <p className="font-ui text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">
+                        Time
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-navy">Every day, 6:00 AM – 7:00 AM</p>
+                    </div>
+                    <div className="rounded-sm bg-[#f7f3ea] p-4">
+                      <p className="font-ui text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">
+                        Format
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-navy">
+                        1 hour of &ldquo;Jesus Methods&rdquo; devotion
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-[0.95rem] leading-relaxed text-slate-600">
+                    Members discuss insights from Ellen G. White&apos;s &ldquo;Evangelism
+                    (Ivugabutumwa)&rdquo; and pray about requests together.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.16}>
+            <div className="asi-panel flex flex-col gap-4 p-6 md:flex-row md:items-start md:p-8">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Target className="h-6 w-6" strokeWidth={1.7} />
+              </span>
+              <div>
+                <h3 className="asi-display text-xl text-navy">Project Participation</h3>
+                <p className="mt-2 max-w-3xl text-[0.95rem] leading-relaxed text-slate-600">
+                  Members are invited to participate in various evangelical projects. Those
+                  interested volunteer for projects that match their talents and professions,
+                  creating a collaborative approach to ministry.
+                </p>
+              </div>
+            </div>
+          </Reveal>
         </div>
-      </section>
+      </StripSection>
+
+      {/* How to Join — sage strip with numbered steps */}
+      <StripSection id="how-to-join" label="How to Join" tone="sage">
+        <SectionIntro title="How to Join" align="center" />
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, i) => (
+            <Reveal key={step.label} direction="up" delay={i * 0.08} className="h-full">
+              <div className="asi-panel relative flex h-full flex-col p-6">
+                <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-navy font-ui text-base font-bold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="font-ui text-lg font-bold text-navy">
+                  {step.label}:
+                </h3>
+                <p className="mt-1.5 text-[0.9rem] leading-relaxed text-slate-600">
+                  {step.description}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </StripSection>
+
+      {/* CTA */}
+      <CtaBand
+        title="Ready to Join SYPE?"
+        description="Take the first step toward using your talents and profession for evangelism. Contact us to learn more about membership."
+      >
+        <Link to="/contact" className="asi-gold-btn">
+          Get in Touch
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </CtaBand>
+
+      {/* WhatsApp Training Group */}
+      <StripSection label="Training" tone="white">
+        <WhatsAppTrainingCard />
+      </StripSection>
     </Layout>
   );
 }

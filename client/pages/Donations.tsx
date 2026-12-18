@@ -1,10 +1,24 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Heart, Globe, DollarSign, Target, Users, Zap, MessageCircle } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro, CtaBand, WhatsAppTrainingCard } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import {
+  Heart,
+  Globe,
+  DollarSign,
+  Target,
+  Users,
+  Zap,
+  Mail,
+  Phone,
+  ArrowRight,
+  Share2,
+  Clapperboard,
+  Layers,
+} from "lucide-react";
 import DonationForm from "@/components/DonationForm";
-import { useState } from "react";
-import ScrollAnimation from "@/components/ScrollAnimation";
 
 export default function Donations() {
   const [showForm, setShowForm] = useState(false);
@@ -33,304 +47,234 @@ export default function Donations() {
     {
       amount: "1000 RWF",
       description: "Produces a quality poster for social media sharing",
+      icon: Share2,
     },
     {
       amount: "5000 RWF",
       description:
         "Helps produce a short video for YouTube and Facebook distribution",
+      icon: Clapperboard,
     },
     {
       amount: "20000 RWF",
       description:
         "Supports a complete evangelistic materials production cycle",
+      icon: Layers,
     },
     {
       amount: "100000+ RWF",
       description:
         "Funds a major evangelical project reaching thousands with Gospel",
+      icon: Globe,
+    },
+  ];
+
+  const reasons = [
+    {
+      icon: Globe,
+      title: "Reach More People",
+      description: "Produce quality content for digital and traditional platforms",
+    },
+    {
+      icon: Zap,
+      title: "Sustain Operations",
+      description: "Fund ongoing administrative and project coordination costs",
+    },
+    {
+      icon: Users,
+      title: "Equip Members",
+      description: "Support training programs and member development initiatives",
+    },
+    {
+      icon: Heart,
+      title: "Expand Impact",
+      description: "Scale up projects to reach communities beyond Kigali",
     },
   ];
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="font-heading font-bold text-4xl md:text-5xl mb-4">
-            Support the Mission
-          </h1>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto">
-            Your financial partnership enables SYPE Ministry to produce
-            impactful evangelical content and reach thousands with the Gospel
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Support the Mission"
+        description="Your financial partnership enables SYPE Ministry to produce impactful evangelical content and reach thousands with the Gospel."
+      />
 
-      {/* Mission Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-6">
-            Why Give?
-          </h2>
-
-          <div className="space-y-6">
-            <p className="text-foreground/80 text-lg leading-relaxed">
-              Evangelism requires resources. Every documentary, poster, video,
-              and article produced by SYPE Ministry represents an investment in
-              spreading the Gospel. Your contribution directly enables us to:
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex gap-4">
-                <Globe className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Reach More People
-                  </h3>
-                  <p className="text-foreground/70">
-                    Produce quality content for digital and traditional
-                    platforms
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <Zap className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Sustain Operations
-                  </h3>
-                  <p className="text-foreground/70">
-                    Fund ongoing administrative and project coordination costs
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <Users className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Equip Members
-                  </h3>
-                  <p className="text-foreground/70">
-                    Support training programs and member development initiatives
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <Heart className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-bold text-primary mb-2">
-                    Expand Impact
-                  </h3>
-                  <p className="text-foreground/70">
-                    Scale up projects to reach communities beyond Kigali
-                  </p>
-                </div>
-              </div>
-            </div>
+      {/* Why Give — white strip, split layout */}
+      <StripSection id="why-give" label="Why Give" tone="white">
+        <div className="grid items-start gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <SectionIntro
+              title="Why Give?"
+              description="Evangelism requires resources. Every documentary, poster, video, and article produced by SYPE Ministry represents an investment in spreading the Gospel. Your contribution directly enables us to:"
+            />
           </div>
-        </div>
-      </section>
 
-      {/* Donation Options Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            Ways to Give
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            {donationOptions.map((option, idx) => {
-              const IconComponent = option.icon;
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {reasons.map((reason, i) => {
+              const Icon = reason.icon;
               return (
-                <div
-                  key={idx}
-                  className="bg-white rounded-lg p-8 border border-border text-center hover:shadow-lg transition-shadow"
-                >
-                  <div className="flex justify-center mb-4">
-                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <IconComponent className="w-6 h-6 text-primary" />
+                <Reveal key={reason.title} direction="up" delay={i * 0.07} className="h-full">
+                  <div className="asi-panel group flex h-full items-start gap-4 p-5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
+                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <div>
+                      <h3 className="font-ui text-base font-bold text-navy">{reason.title}</h3>
+                      <p className="mt-1 text-[0.88rem] leading-relaxed text-slate-600">
+                        {reason.description}
+                      </p>
                     </div>
                   </div>
-                  <h3 className="font-heading font-bold text-lg text-primary mb-2">
-                    {option.title}
-                  </h3>
-                  <p className="text-foreground/70">{option.description}</p>
-                </div>
+                </Reveal>
               );
             })}
           </div>
         </div>
-      </section>
+      </StripSection>
 
-      {/* Your Impact Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            Your Impact
-          </h2>
+      {/* Ways to Give — ivory strip */}
+      <StripSection id="ways-to-give" label="Ways to Give" tone="ivory">
+        <SectionIntro
+          title="Ways to Give"
+          align="center"
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {impacts.map((impact, idx) => (
-              <div
-                key={idx}
-                className="bg-gradient-to-br from-accent/20 to-accent/10 rounded-lg p-6 border border-accent/30"
-              >
-                <p className="text-2xl font-heading font-bold text-primary mb-2">
-                  {impact.amount}
-                </p>
-                <p className="text-foreground/70">{impact.description}</p>
-              </div>
-            ))}
-          </div>
+        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-3">
+          {donationOptions.map((option, idx) => {
+            const IconComponent = option.icon;
+            return (
+              <Reveal key={idx} direction="up" delay={idx * 0.08} className="h-full">
+                <div className="asi-panel flex h-full flex-col items-start p-6 md:p-7">
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <IconComponent className="h-6 w-6" strokeWidth={1.7} />
+                  </span>
+                  <h3 className="asi-display text-xl text-navy">{option.title}</h3>
+                  <p className="mt-2 text-[0.92rem] leading-relaxed text-slate-600">
+                    {option.description}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
-      </section>
+      </StripSection>
 
-      {/* Growth Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="bg-white rounded-lg p-8 border-2 border-primary">
-            <blockquote className="mb-6">
-              <p className="font-serif italic text-xl text-primary mb-4">
-                "Though we never imagined managing large-scale projects, today
-                we handle initiatives worth over 200,000 RWF—and we are
-                preparing for projects worth millions."
-              </p>
-              <footer className="text-foreground/70">
-                — Elder Ndacyayishima Justin, President
-              </footer>
-            </blockquote>
-            <p className="text-foreground/70 leading-relaxed">
-              This remarkable growth is made possible by faithful partners who
-              believe in SYPE's mission. As we prepare for larger projects and
-              expanded reach, your support becomes even more crucial in helping
-              us achieve our vision of equipping young professionals for
-              sustainable, organized, and innovative evangelism.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Your Impact — mist strip with stat-style amount cards */}
+      <StripSection id="your-impact" label="Your Impact" tone="mist">
+        <SectionIntro
+          title="Your Impact"
+          align="center"
+        />
 
-      {/* CTA Section */}
-      <section id="donate" className="py-16 md:py-24 bg-primary text-primary-foreground scroll-mt-20">
-        <div className="container mx-auto px-4 text-center">
-          <ScrollAnimation direction="fade" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl mb-6">
-              Be a Partner in Evangelism
-            </h2>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-              Your financial contribution is a partnership in spreading the Gospel
-              and preparing people for Christ's soon return.
-            </p>
-            {!showForm ? (
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  onClick={() => setShowForm(true)}
-                  className="bg-accent text-accent-foreground hover:bg-accent/90 px-8 py-6 text-base font-semibold rounded-lg"
-                >
-                  Make a Donation
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-white/20 text-white bg-white/10 hover:bg-white/20 px-8 py-6 text-base font-semibold rounded-lg transition-all"
-                >
-                  <Link to="/contact">Contact for Details</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="max-w-3xl mx-auto">
-                <DonationForm onSuccess={() => setShowForm(false)} />
-                <Button
-                  variant="outline"
-                  onClick={() => setShowForm(false)}
-                  className="mt-4 border-white/20 text-white bg-white/10 hover:bg-white/20"
-                >
-                  Cancel
-                </Button>
-              </div>
-            )}
-          </ScrollAnimation>
-        </div>
-      </section>
-
-      {/* Contact Info */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h3 className="font-heading font-bold text-2xl text-primary mb-6">
-            Questions About Giving?
-          </h3>
-          <p className="text-foreground/70 text-lg mb-6">
-            Contact SYPE Ministry for more information about how you can support
-            our evangelical initiatives
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              asChild
-              variant="outline"
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground px-6 py-6"
-            >
-              <a href="mailto:sypeministry@gmail.com" className="inline-flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                Email Us
-              </a>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground px-6 py-6"
-            >
-              <a href="tel:+250780430990" className="inline-flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                Call Us
-              </a>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* WhatsApp Training Group Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
-            <div className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg p-6 border-2 border-green-500/30">
-              <div className="flex flex-col md:flex-row items-center gap-4">
-                <div className="flex items-center gap-3 flex-1">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <MessageCircle className="w-6 h-6 text-white" />
-                  </div>
+        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
+          {impacts.map((impact, idx) => {
+            const IconComponent = impact.icon;
+            return (
+              <Reveal key={idx} direction="up" delay={idx * 0.07} className="h-full">
+                <div className="asi-panel flex h-full items-start gap-4 p-6">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/20 text-navy">
+                    <IconComponent className="h-5 w-5" strokeWidth={1.7} />
+                  </span>
                   <div>
-                    <h3 className="font-heading font-bold text-lg text-primary mb-1">
-                      Join Our Training Program
-                    </h3>
-                    <p className="text-sm text-foreground/70">
-                      Connect with members on WhatsApp for training and discussions
+                    <p className="asi-display text-[1.7rem] leading-none text-primary md:text-[2rem]">
+                      {impact.amount}
+                    </p>
+                    <p className="mt-2 text-[0.92rem] leading-relaxed text-slate-600">
+                      {impact.description}
                     </p>
                   </div>
                 </div>
-                <Button
-                  asChild
-                  className="bg-green-500 hover:bg-green-600 text-white px-6 py-6 text-base font-semibold rounded-lg whitespace-nowrap"
-                >
-                  <a
-                    href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Join WhatsApp Group
-                  </a>
-                </Button>
-              </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </StripSection>
+
+      {/* Growth / Testimony — parchment strip */}
+      <StripSection id="growth" label="Growth" tone="parchment">
+        <Reveal direction="up">
+          <div className="relative overflow-hidden rounded-sm border-l-4 border-accent bg-white p-7 md:p-10">
+            <blockquote>
+              <p className="asi-display text-xl leading-relaxed text-navy md:text-2xl">
+                &ldquo;Though we never imagined managing large-scale projects, today we handle
+                initiatives worth over 200,000 RWF—and we are preparing for projects worth
+                millions.&rdquo;
+              </p>
+              <footer className="mt-4 font-ui text-sm font-semibold text-primary">
+                — Elder Ndacyayishima Justin, President
+              </footer>
+            </blockquote>
+            <p className="mt-6 max-w-3xl text-[0.98rem] leading-relaxed text-slate-600">
+              This remarkable growth is made possible by faithful partners who believe in SYPE&apos;s
+              mission. As we prepare for larger projects and expanded reach, your support becomes
+              even more crucial in helping us achieve our vision of equipping young professionals
+              for sustainable, organized, and innovative evangelism.
+            </p>
+          </div>
+        </Reveal>
+      </StripSection>
+
+      {/* CTA / donation form */}
+      <CtaBand
+        id="donate"
+        title="Be a Partner in Evangelism"
+        description="Your financial contribution is a partnership in spreading the Gospel and preparing people for Christ's soon return."
+      >
+        {!showForm ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="asi-gold-btn"
+            >
+              Make a Donation
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <Link to="/contact" className="asi-outline-btn">
+              Contact for Details
+            </Link>
+          </>
+        ) : (
+          <div className="w-full max-w-2xl text-left">
+            <DonationForm onSuccess={() => setShowForm(false)} />
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="asi-outline-btn"
+              >
+                Cancel
+              </button>
             </div>
           </div>
-        </div>
-      </section>
+        )}
+      </CtaBand>
+
+      {/* Contact Info */}
+      <StripSection id="questions" label="Questions" tone="white">
+        <SectionIntro
+          title="Questions About Giving?"
+          description="Contact SYPE Ministry for more information about how you can support our evangelical initiatives"
+          align="center"
+        />
+        <Reveal direction="up" delay={0.1}>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href="mailto:sypeministry@gmail.com" className="asi-gold-btn">
+              <Mail className="h-4 w-4" />
+              Email Us
+            </a>
+            <a href="tel:+250780430990" className="asi-outline-light-btn">
+              <Phone className="h-4 w-4" />
+              Call Us
+            </a>
+          </div>
+        </Reveal>
+      </StripSection>
+
+      {/* WhatsApp Training Group */}
+      <StripSection label="Training" tone="ivory">
+        <WhatsAppTrainingCard />
+      </StripSection>
     </Layout>
   );
 }

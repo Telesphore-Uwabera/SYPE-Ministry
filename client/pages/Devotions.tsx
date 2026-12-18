@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Clock, Users, BookOpen, Heart, Calendar, ArrowRight } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro, CtaBand } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import { Clock, Users, BookOpen, Heart, Calendar, ArrowRight, MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
 import { Devotion } from "@/types/admin";
 import { buildApiUrl } from "@/lib/apiConfig";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -17,8 +17,6 @@ export default function Devotions() {
     const fetchDevotions = async () => {
       try {
         const apiUrl = buildApiUrl("/api/devotions");
-        console.log("Fetching devotions from:", apiUrl);
-
         const res = await fetch(apiUrl);
 
         if (!res.ok) {
@@ -28,370 +26,327 @@ export default function Devotions() {
         }
 
         const data = await res.json();
-        console.log("Devotions data received:", data);
 
         if (Array.isArray(data)) {
-          // Sort by date (newest first)
           const sortedDevotions = data.sort(
             (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
           );
-          console.log("Sorted devotions:", sortedDevotions);
           setDevotions(sortedDevotions);
         } else {
-          console.warn("Devotions data is not an array:", data);
           setDevotions([]);
         }
         setDevotionsLoading(false);
       } catch (error) {
         console.error("Error fetching devotions:", error);
         setDevotionsLoading(false);
-        setDevotions([]); // Set empty array on error
+        setDevotions([]);
       }
     };
 
     fetchDevotions();
   }, []);
 
+  const schedule = [
+    { icon: Clock, label: "Time", value: "Every day: 6:00 AM – 7:00 AM" },
+    { icon: Users, label: "Platform", value: "WhatsApp Community Group" },
+    { icon: BookOpen, label: "Duration", value: "1 hour of focused prayer" },
+    { icon: Heart, label: "Leadership", value: "Rotating member leaders (daily)" },
+  ];
+
+  const format = [
+    {
+      title: "1. Opening Prayer",
+      description: "Start with an opening prayer, asking for God's guidance",
+    },
+    {
+      title: "2. Scripture Meditation",
+      description: "Reflect on Jesus' evangelism methods and biblical principles",
+    },
+    {
+      title: "3. Ellen G. White Insight",
+      description: "Discuss quotes and teachings from \"Evangelism (Ivugabutumwa)\"",
+    },
+    {
+      title: "4. Group Discussion",
+      description: "Share insights and how the principles apply to evangelism",
+    },
+    {
+      title: "5. Prayer Requests",
+      description: "Share and pray for personal and ministry prayer requests",
+    },
+    {
+      title: "6. Closing Prayer",
+      description: "End with unified prayer for the week ahead",
+    },
+  ];
+
+  const themes = [
+    {
+      icon: CompassIcon,
+      title: "Jesus' Methods",
+      description:
+        "Understanding and applying the compassionate, personal approach Jesus used in reaching hearts and spreading the Gospel",
+    },
+    {
+      icon: BookOpen,
+      title: "Biblical Foundation",
+      description:
+        "Grounding our evangelism in Scripture, drawing from the Great Commission and apostolic witness",
+    },
+    {
+      icon: Heart,
+      title: "Ellen G. White Insights",
+      description:
+        "Learning from \"Evangelism (Ivugabutumwa)\" and other inspired writings on sharing faith effectively",
+    },
+  ];
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <ScrollAnimation direction="fade" delay={0.2}>
-            <h1 className="font-heading font-bold text-4xl md:text-5xl mb-4">
-              Daily Devotion Program
-            </h1>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto">
-              Join us every day for prayer and spiritual reflection guided by Jesus'
-              methods and Ellen G. White's teachings on Evangelism
-            </p>
-          </ScrollAnimation>
-        </div>
-      </section>
+      <PageHero
+        title="Daily Devotion Program"
+        description="Join us every day for prayer and spiritual reflection guided by Jesus' methods and Ellen G. White's teachings on Evangelism."
+      >
+        <a
+          href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="asi-sage-btn"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Join WhatsApp Community
+        </a>
+      </PageHero>
 
-      {/* Program Details */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto items-stretch">
-            {/* Schedule Card */}
-            <ScrollAnimation direction="left" delay={0.2}>
-              <div className="bg-gradient-to-br from-accent/20 to-accent/10 rounded-lg p-8 border border-accent/30 h-full flex flex-col">
-                <div className="flex items-center gap-2 mb-6">
-                  <Calendar className="w-6 h-6 text-primary" />
-                  <h2 className="font-heading font-bold text-2xl text-primary">
-                    Program Schedule
-                  </h2>
+      {/* Program details — sage strip */}
+      <StripSection id="program" label="Schedule" tone="sage">
+        <SectionIntro
+          title="Program Details"
+        />
+
+        <div className="mt-9 grid items-stretch gap-6 lg:grid-cols-12">
+          {/* Schedule — navy card */}
+          <Reveal direction="right" className="lg:col-span-5">
+            <div className="relative flex h-full flex-col overflow-hidden rounded-sm bg-[#172b45] p-7 text-white md:p-8">
+              <div className="asi-dots pointer-events-none absolute inset-0 opacity-40" />
+              <div className="relative">
+                <div className="mb-7 flex items-center gap-2.5">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-accent">
+                    <Calendar className="h-5 w-5" />
+                  </span>
+                  <h2 className="asi-display text-2xl !text-white">Program Schedule</h2>
                 </div>
 
-                <div className="space-y-12 flex-grow">
-                  <div className="flex items-start gap-4">
-                    <Clock className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-semibold text-primary mb-1">Time</p>
-                      <p className="text-foreground/70">
-                        Every day: 6:00 AM – 7:00 AM
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <Users className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-semibold text-primary mb-1">Platform</p>
-                      <p className="text-foreground/70">
-                        WhatsApp Community Group
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <BookOpen className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-semibold text-primary mb-1">Duration</p>
-                      <p className="text-foreground/70">
-                        1 hour of focused prayer
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <Heart className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-semibold text-primary mb-1">Leadership</p>
-                      <p className="text-foreground/70">
-                        Rotating member leaders (daily)
-                      </p>
-                    </div>
-                  </div>
+                <div className="space-y-6">
+                  {schedule.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div key={item.label} className="flex items-start gap-4">
+                        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" strokeWidth={1.7} />
+                        <div>
+                          <p className="font-ui text-[0.68rem] font-bold uppercase tracking-[0.2em] text-white/65">
+                            {item.label}
+                          </p>
+                          <p className="mt-1 text-[0.95rem] font-medium text-white/90">{item.value}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </ScrollAnimation>
+            </div>
+          </Reveal>
 
-            {/* Program Format Card */}
-            <ScrollAnimation direction="right" delay={0.2}>
-              <div className="bg-white rounded-lg p-8 border border-border shadow-sm h-full flex flex-col">
-                <div className="flex items-center gap-2 mb-6">
-                  <Heart className="w-6 h-6 text-primary" />
-                  <h2 className="font-heading font-bold text-2xl text-primary">
-                    Program Format
-                  </h2>
-                </div>
-
-                <div className="space-y-4 flex-grow">
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      1. Opening Prayer
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      Start with an opening prayer, asking for God's guidance
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      2. Scripture Meditation
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      Reflect on Jesus' evangelism methods and biblical principles
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      3. Ellen G. White Insight
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      Discuss quotes and teachings from "Evangelism
-                      (Ivugabutumwa)"
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      4. Group Discussion
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      Share insights and how the principles apply to evangelism
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      5. Prayer Requests
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      Share and pray for personal and ministry prayer requests
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-heading font-semibold text-primary mb-2">
-                      6. Closing Prayer
-                    </h3>
-                    <p className="text-foreground/70 text-sm">
-                      End with unified prayer for the week ahead
-                    </p>
-                  </div>
-                </div>
+          {/* Program Format — white card */}
+          <Reveal direction="left" delay={0.08} className="lg:col-span-7">
+            <div className="h-full rounded-sm border border-[#dde5e0] bg-white p-7 md:p-8">
+              <div className="mb-6 flex items-center gap-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Heart className="h-5 w-5" />
+                </span>
+                <h2 className="asi-display text-2xl text-navy">Program Format</h2>
               </div>
-            </ScrollAnimation>
-          </div>
+
+              <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                {format.map((step) => (
+                  <div key={step.title} className="border-l-2 border-[#e7e0d4] pl-4">
+                    <h3 className="font-ui text-[0.95rem] font-bold text-navy">{step.title}</h3>
+                    <p className="mt-1 text-[0.86rem] leading-relaxed text-slate-600">
+                      {step.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </div>
-      </section>
+      </StripSection>
 
-      {/* Devotions Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-              Daily Devotions
-            </h2>
-            <p className="text-foreground/70 text-center max-w-2xl mx-auto mb-8">
-              Browse through our daily devotions. Each devotion contains spiritual messages and inspiration for your daily walk with God.
-            </p>
-          </ScrollAnimation>
+      {/* Daily Devotions — white strip grid */}
+      <StripSection id="daily-devotions" label="Devotions" tone="white">
+        <SectionIntro
+          title="Daily Devotions"
+          description="Browse through our daily devotions. Each devotion contains spiritual messages and inspiration for your daily walk with God."
+        />
 
+        <div className="mt-10">
           {devotionsLoading ? (
             <LoadingState message="Loading devotions..." icon={BookOpen} />
           ) : devotions.length === 0 ? (
-            <div className="text-center py-12">
-              <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-40" />
-              <p className="text-foreground/70 mb-4">No devotions available yet.</p>
-              <p className="text-sm text-foreground/60">
+            <div className="rounded-sm border border-dashed border-border bg-[#fbfaf8] px-6 py-16 text-center">
+              <BookOpen className="mx-auto mb-4 h-16 w-16 text-primary/35" strokeWidth={1.4} />
+              <p className="text-sm font-medium text-slate-600">No devotions available yet.</p>
+              <p className="mt-1 text-xs text-slate-500">
                 Devotions will be published by admin and displayed here.
               </p>
             </div>
           ) : (
-            <StaggerContainer
-              detectScrollDirection
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              staggerDelay={0.15}
-              direction="up"
-            >
-              {devotions.map((devotion) => (
-                <HoverAnimation key={devotion.id} scale={1.02} y={-5} className="h-full">
-                  <Link to={`/devotions/${devotion.id}`} className="block h-full">
-                    <Card className="h-full flex flex-col overflow-hidden hover:shadow-xl transition-all duration-300">
-                      {devotion.image ? (
-                        <div className="relative h-48 overflow-hidden bg-muted/10">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {devotions.map((devotion, i) => (
+                <Reveal key={devotion.id} direction="up" delay={Math.min(i, 5) * 0.06} className="h-full">
+                  <Link to={`/devotions/${devotion.id}`} className="group block h-full">
+                    <article className="asi-panel flex h-full flex-col overflow-hidden">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                        {devotion.image ? (
                           <img
                             src={devotion.image}
                             alt={devotion.title}
-                            className="w-full h-full object-contain transition-transform duration-300 hover:scale-110"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            loading="lazy"
                           />
-                        </div>
-                      ) : (
-                        <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                          <BookOpen className="w-16 h-16 text-primary opacity-40" />
-                        </div>
-                      )}
-                      <CardHeader>
-                        <CardDescription className="flex items-center gap-2 text-xs mb-2">
-                          <Calendar className="w-3 h-3" />
+                        ) : (
+                          <div className="asi-dots flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2e4a67] via-[#405d82] to-[#5b7e99]">
+                            <BookOpen className="h-14 w-14 text-white/75" strokeWidth={1.4} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col p-5">
+                        <p className="flex items-center gap-1.5 text-[0.74rem] text-slate-600">
+                          <Calendar className="h-3.5 w-3.5 text-primary" />
                           {new Date(devotion.date).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "long",
                             day: "numeric",
                           })}
-                        </CardDescription>
-                        <CardTitle className="line-clamp-2 text-lg">{devotion.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex-grow">
-                        <p className="text-sm text-foreground/70 line-clamp-3 mb-4">
+                        </p>
+                        <h3 className="mt-2 line-clamp-2 font-ui text-[1.05rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+                          {devotion.title}
+                        </h3>
+                        <p className="mt-2 line-clamp-3 text-[0.9rem] leading-relaxed text-slate-600">
                           {devotion.excerpt}
                         </p>
                         {devotion.content && (
-                          <div className="mt-auto">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground pointer-events-none"
-                            >
-                              <span className="w-full inline-flex items-center justify-center">
-                                Read More
-                                <ArrowRight className="w-3 h-3 ml-2" />
-                              </span>
-                            </Button>
-                          </div>
+                          <span className="asi-link-arrow mt-auto pt-4">
+                            Read More
+                            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                          </span>
                         )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </article>
                   </Link>
-                </HoverAnimation>
+                </Reveal>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
-      </section>
+      </StripSection>
 
-      {/* Key Themes Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-12">
-            What We Explore
-          </h2>
+      {/* Key Themes — ivory strip */}
+      <StripSection id="themes" label="Themes" tone="ivory">
+        <SectionIntro
+          title="What We Explore"
+          align="center"
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <ScrollAnimation direction="up" delay={0.2}>
-              <div className="bg-white rounded-lg p-6 border border-border h-full flex flex-col">
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Jesus' Methods
-                </h3>
-                <p className="text-foreground/70 flex-grow">
-                  Understanding and applying the compassionate, personal approach
-                  Jesus used in reaching hearts and spreading the Gospel
-                </p>
-              </div>
-            </ScrollAnimation>
-
-            <ScrollAnimation direction="up" delay={0.3}>
-              <div className="bg-white rounded-lg p-6 border border-border h-full flex flex-col">
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Biblical Foundation
-                </h3>
-                <p className="text-foreground/70 flex-grow">
-                  Grounding our evangelism in Scripture, drawing from the Great
-                  Commission and apostolic witness
-                </p>
-              </div>
-            </ScrollAnimation>
-
-            <ScrollAnimation direction="up" delay={0.4}>
-              <div className="bg-white rounded-lg p-6 border border-border h-full flex flex-col">
-                <h3 className="font-heading font-bold text-lg text-primary mb-3">
-                  Ellen G. White Insights
-                </h3>
-                <p className="text-foreground/70 flex-grow">
-                  Learning from "Evangelism (Ivugabutumwa)" and other inspired
-                  writings on sharing faith effectively
-                </p>
-              </div>
-            </ScrollAnimation>
-          </div>
+        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
+          {themes.map((theme, i) => {
+            const Icon = theme.icon;
+            return (
+              <Reveal key={theme.title} direction="up" delay={i * 0.08} className="h-full">
+                <div className="asi-panel group flex h-full flex-col p-6 md:p-7">
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
+                    <Icon className="h-6 w-6" strokeWidth={1.7} />
+                  </span>
+                  <h3 className="asi-display text-xl text-navy">{theme.title}</h3>
+                  <p className="mt-2 text-[0.92rem] leading-relaxed text-slate-600">
+                    {theme.description}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
-      </section>
+      </StripSection>
 
-      {/* Community Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary text-center mb-8">
-            A Community of Prayer
-          </h2>
-
-          <p className="text-foreground/70 text-lg leading-relaxed mb-8">
-            The daily devotion program is more than just a meeting—it's a
-            spiritual community where young professionals connect with each
-            other, strengthen their faith, and grow together in their
-            understanding of evangelism. Every member is invited to lead a
-            session, ensuring everyone plays an active role in our spiritual
-            growth.
-          </p>
-
-          <div className="bg-accent/10 rounded-lg p-8 border-l-4 border-accent">
-            <p className="font-serif italic text-lg text-primary mb-3">
-              "And this gospel shall be preached in all the world for a witness
-              unto all nations; and then shall the end come."
-            </p>
-            <p className="text-foreground/70">— Matthew 24:14</p>
+      {/* Community — mist strip */}
+      <StripSection id="community" label="Community" tone="mist">
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <SectionIntro
+              title="A Community of Prayer"
+            />
+            <Reveal direction="up" delay={0.08}>
+              <p className="mt-5 text-[1.02rem] leading-relaxed text-slate-600">
+                The daily devotion program is more than just a meeting—it&apos;s a spiritual
+                community where young professionals connect with each other, strengthen their faith,
+                and grow together in their understanding of evangelism. Every member is invited to
+                lead a session, ensuring everyone plays an active role in our spiritual growth.
+              </p>
+            </Reveal>
           </div>
-        </div>
-      </section>
 
-      {/* CTA Section */}
-      <section id="join" className="py-16 md:py-24 bg-primary text-primary-foreground scroll-mt-20">
-        <div className="container mx-auto px-4 text-center">
-          <ScrollAnimation direction="fade" delay={0.2}>
-            <h2 className="font-heading font-bold text-3xl md:text-4xl mb-6">
-              Join Us Today
-            </h2>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-              Connect with other young SDA professionals in prayer and spiritual
-              growth every day at 6:00 AM.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                asChild
-                className="bg-accent text-accent-foreground hover:bg-accent/90 px-8 py-6 text-base font-semibold rounded-lg"
-              >
-                <a
-                  href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Join WhatsApp Community
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-white text-black bg-white hover:bg-white/90 hover:text-black px-8 py-6 text-base font-semibold rounded-lg transition-all"
-              >
-                <Link to="/contact">Contact Us</Link>
-              </Button>
+          <Reveal direction="up" delay={0.15} className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-sm border-l-4 border-accent bg-white p-7 md:p-9">
+              <BookOpen className="mb-4 h-8 w-8 text-accent" strokeWidth={1.5} />
+              <p className="asi-display text-xl leading-relaxed text-navy md:text-[1.4rem]">
+                &ldquo;And this gospel shall be preached in all the world for a witness unto all
+                nations; and then shall the end come.&rdquo;
+              </p>
+              <p className="mt-4 font-ui text-sm font-bold uppercase tracking-[0.18em] text-primary">
+                — Matthew 24:14
+              </p>
             </div>
-          </ScrollAnimation>
+          </Reveal>
         </div>
-      </section>
+      </StripSection>
+
+      {/* CTA */}
+      <CtaBand
+        id="join"
+        title="Join Us Today"
+        description="Connect with other young SDA professionals in prayer and spiritual growth every day at 6:00 AM."
+      >
+        <a
+          href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="asi-sage-btn"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Join WhatsApp Community
+        </a>
+        <Link to="/contact" className="asi-outline-btn">
+          Contact Us
+        </Link>
+      </CtaBand>
     </Layout>
+  );
+}
+
+function CompassIcon(props: any) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={props.strokeWidth ?? 1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={props.className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+    </svg>
   );
 }

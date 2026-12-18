@@ -1,16 +1,122 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import PageHero from "@/components/PageHero";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Play, FileText, Image as ImageIcon, Video, CheckCircle2, Clock, TrendingUp, Award, Filter, Target, Calendar } from "lucide-react";
-import { motion } from "framer-motion";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
+import { StripSection, SectionIntro } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import {
+  Play,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  CheckCircle2,
+  Clock,
+  TrendingUp,
+  Award,
+  Filter,
+  Target,
+  Calendar,
+  ArrowRight,
+  MapPin,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Event, Project } from "@/types/admin";
 import { buildApiUrl } from "@/lib/apiConfig";
 import { LoadingState } from "@/components/ui/LoadingState";
+
+function categoryIcon(category: string) {
+  switch (category) {
+    case "Documentary":
+      return <Video className="h-5 w-5" strokeWidth={1.7} />;
+    case "Posters":
+      return <ImageIcon className="h-5 w-5" strokeWidth={1.7} />;
+    case "Articles":
+      return <FileText className="h-5 w-5" strokeWidth={1.7} />;
+    default:
+      return <Play className="h-5 w-5" strokeWidth={1.7} />;
+  }
+}
+
+function topicClass(topic: string) {
+  switch (topic) {
+    case "Prophecy":
+    case "Gospel":
+      return "bg-primary/10 text-primary";
+    case "Gospel & Prophecy":
+    case "Evangelism":
+      return "bg-secondary/10 text-secondary";
+    case "Health":
+      return "bg-accent/20 text-[#7a5f1c]";
+    default:
+      return "bg-[#f1efe9] text-slate-600";
+  }
+}
+
+function StatusChip({ status }: { status: string }) {
+  if (status === "completed") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-sm bg-sage/15 px-2.5 py-1 font-ui text-[0.66rem] font-bold uppercase tracking-[0.1em] text-sage">
+        <CheckCircle2 className="h-3 w-3" />
+        Completed
+      </span>
+    );
+  }
+  if (status === "planned") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-sm bg-[#f1efe9] px-2.5 py-1 font-ui text-[0.66rem] font-bold uppercase tracking-[0.1em] text-slate-600">
+        <Clock className="h-3 w-3" />
+        Planned
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-sm bg-primary/10 px-2.5 py-1 font-ui text-[0.66rem] font-bold uppercase tracking-[0.1em] text-primary">
+      <Clock className="h-3 w-3" />
+      Ongoing
+    </span>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="asi-panel group flex h-full flex-col p-5 md:p-6">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
+          {categoryIcon(project.category)}
+        </span>
+        <StatusChip status={project.status} />
+      </div>
+
+      <h3 className="font-ui text-[1.05rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+        {project.name}
+      </h3>
+      <p className="mt-1 font-ui text-[0.72rem] font-semibold uppercase tracking-[0.13em] text-slate-500">
+        {project.category} <span className="mx-1 text-slate-300">•</span> {project.year}
+      </p>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <span className={`asi-chip ${topicClass(project.topic)}`}>{project.topic}</span>
+        {project.featured && (
+          <span className="asi-chip !bg-accent/25 !text-navy">
+            <Sparkles className="h-3 w-3" />
+            Featured
+          </span>
+        )}
+      </div>
+
+      <p className="mt-3 flex-1 text-[0.9rem] leading-relaxed text-slate-600">
+        {project.description}
+      </p>
+
+      <div className="mt-4 border-t border-[#efe9dd] pt-3 text-[0.82rem] text-slate-600">
+        <span className="font-ui font-bold text-navy">Distribution: </span>
+        {project.distribution}
+      </div>
+    </article>
+  );
+}
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -27,8 +133,6 @@ export default function Projects() {
   const fetchProjects = async () => {
     try {
       const apiUrl = buildApiUrl("/api/projects");
-      console.log("Fetching projects from:", apiUrl);
-
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -38,12 +142,10 @@ export default function Projects() {
       }
 
       const data = await response.json();
-      console.log("Projects data received:", data);
 
       if (Array.isArray(data)) {
         setProjects(data);
       } else {
-        console.warn("Projects data is not an array:", data);
         setProjects([]);
       }
     } catch (error) {
@@ -60,7 +162,6 @@ export default function Projects() {
       const response = await fetch(apiUrl, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
-      console.log("Events data received:", data);
       setEvents(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching events:", error);
@@ -70,68 +171,11 @@ export default function Projects() {
     }
   };
 
-
-  const getIcon = (category: string) => {
-    switch (category) {
-      case "Documentary":
-        return <Video className="w-6 h-6" />;
-      case "Posters":
-        return <ImageIcon className="w-6 h-6" />;
-      case "Articles":
-        return <FileText className="w-6 h-6" />;
-      default:
-        return <Play className="w-6 h-6" />;
-    }
-  };
-
-  const getBadgeColor = (topic: string) => {
-    switch (topic) {
-      case "Prophecy":
-        return "bg-primary/20 text-primary border-primary/30";
-      case "Gospel & Prophecy":
-        return "bg-secondary/20 text-secondary border-secondary/30";
-      case "Health":
-        return "bg-accent/30 text-accent-foreground border-accent/40";
-      case "Gospel":
-        return "bg-primary/20 text-primary border-primary/30";
-      case "Evangelism":
-        return "bg-secondary/20 text-secondary border-secondary/30";
-      default:
-        return "bg-muted text-foreground border-border";
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    if (status === "completed") {
-      return (
-        <Badge className="bg-green-100 text-green-800 border-green-300">
-          <CheckCircle2 className="w-3 h-3 mr-1" />
-          Completed
-        </Badge>
-      );
-    }
-    if (status === "planned") {
-      return (
-        <Badge className="bg-gray-100 text-gray-800 border-gray-300">
-          <Clock className="w-3 h-3 mr-1" />
-          Planned
-        </Badge>
-      );
-    }
-    return (
-      <Badge className="bg-blue-100 text-blue-800 border-blue-300">
-        <Clock className="w-3 h-3 mr-1" />
-        Ongoing
-      </Badge>
-    );
-  };
-
   // Filter projects by date
   const getFilteredProjects = () => {
     let filtered = [...projects];
 
     if (dateFilter === "past") {
-      // Projects with endDate in the past or completed status
       filtered = filtered.filter((p) => {
         if (p.status === "completed") return true;
         if (p.endDate) {
@@ -140,7 +184,6 @@ export default function Projects() {
         return false;
       });
     } else if (dateFilter === "ongoing") {
-      // Projects that are currently ongoing (startDate <= today <= endDate OR status = ongoing)
       filtered = filtered.filter((p) => {
         if (p.status === "ongoing") return true;
         if (p.startDate && p.endDate) {
@@ -155,7 +198,6 @@ export default function Projects() {
         return false;
       });
     } else if (dateFilter === "future") {
-      // Projects with startDate in the future or planned status
       filtered = filtered.filter((p) => {
         if (p.status === "planned") return true;
         if (p.startDate) {
@@ -169,639 +211,364 @@ export default function Projects() {
   };
 
   const filteredProjects = getFilteredProjects();
-  const featuredProjects = filteredProjects.filter(p => p.featured);
-  const ongoingProjects = filteredProjects.filter(p => p.status === "ongoing");
-  const completedProjects = filteredProjects.filter(p => p.status === "completed");
-
-  // Calculate unique categories
-  const uniqueCategories = new Set(projects.map(p => p.category)).size;
+  const featuredProjects = filteredProjects.filter((p) => p.featured);
+  const ongoingProjects = filteredProjects.filter((p) => p.status === "ongoing");
+  const completedProjects = filteredProjects.filter((p) => p.status === "completed");
+  const uniqueCategories = new Set(projects.map((p) => p.category)).size;
 
   const stats = [
-    { label: "Total Projects", value: projects.length, icon: Award, color: "text-primary" },
-    { label: "Ongoing", value: ongoingProjects.length, icon: Clock, color: "text-blue-600" },
-    { label: "Completed", value: completedProjects.length, icon: CheckCircle2, color: "text-green-600" },
-    { label: "Categories", value: uniqueCategories, icon: TrendingUp, color: "text-secondary" },
+    { label: "Total Projects", value: projects.length, icon: Award },
+    { label: "Ongoing", value: ongoingProjects.length, icon: Clock },
+    { label: "Completed", value: completedProjects.length, icon: CheckCircle2 },
+    { label: "Categories", value: uniqueCategories, icon: TrendingUp },
   ];
+
+  const submissionSteps = [
+    {
+      title: "Submit Proposal",
+      text: "Any SYPE member can submit a project proposal",
+    },
+    {
+      title: "Committee Review",
+      text: "Committee approves and discusses the proposed project",
+    },
+    {
+      title: "Member Enrollment",
+      text: "Members volunteer for projects that match their interests",
+    },
+    {
+      title: "Production",
+      text: "Selected team produces the project with excellence",
+    },
+    {
+      title: "Review & Feedback",
+      text: "Committee reviews completed project (6 hours) and members provide feedback (12 hours)",
+    },
+    {
+      title: "Distribution",
+      text: "Share across WhatsApp groups, Facebook, YouTube, websites, and all available channels",
+    },
+  ];
+
+  const renderGrid = (list: Project[]) =>
+    list.length === 0 ? (
+      <div className="rounded-sm border border-dashed border-[#ddd8cf] bg-[#fbfaf8] px-6 py-12 text-center text-sm text-slate-600">
+        No projects match this selection.
+      </div>
+    ) : (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {list.map((project, idx) => (
+          <Reveal
+            key={`${project.name}-${idx}`}
+            direction="up"
+            delay={Math.min(idx, 5) * 0.05}
+            className="h-full"
+          >
+            <ProjectCard project={project} />
+          </Reveal>
+        ))}
+      </div>
+    );
+
+  const tabListClass =
+    "grid h-auto w-full grid-cols-2 gap-1 rounded-sm border border-[#e7e0d4] bg-[#f7f3ea] p-1.5 sm:grid-cols-5";
+  const tabTriggerClass =
+    "rounded-sm py-2 font-ui text-[0.76rem] font-bold tracking-wide text-slate-600 data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm";
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <motion.h1
-            className="font-heading font-bold text-4xl md:text-5xl mb-4"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            Evangelical Projects
-          </motion.h1>
-          <motion.p
-            className="text-lg opacity-90 max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            Discover our diverse evangelical initiatives producing impactful
-            content to spread the Gospel
-          </motion.p>
-        </div>
-      </section>
+      <PageHero
+        title="Evangelical Projects"
+        description="Discover our diverse evangelical initiatives producing impactful content to spread the Gospel."
+      />
 
-      {/* Statistics Section */}
+      {/* Statistics — white stat band */}
       {!loading && (
-        <section className="py-12 bg-white border-b border-border">
-          <div className="container mx-auto px-4">
-            <StaggerContainer
-              className="grid grid-cols-2 md:grid-cols-4 gap-6"
-              staggerDelay={0.2}
-              direction="scale"
-              detectScrollDirection
-            >
+        <section className="border-b border-[#e7e0d4] bg-white py-10">
+          <div className="asi-shell">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
               {stats.map((stat, idx) => {
                 const IconComponent = stat.icon;
                 return (
-                  <HoverAnimation key={idx} scale={1.05} y={-5}>
-                    <motion.div
-                      whileHover={{ rotateY: 5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
-                    >
-                      <Card className="text-center border-2 hover:border-primary/50 hover:shadow-xl transition-all bg-gradient-to-br from-white to-primary/5">
-                        <CardContent className="pt-6">
-                          <motion.div
-                            className="flex justify-center mb-3"
-                            whileHover={{ rotate: 360, scale: 1.2 }}
-                            transition={{ duration: 0.6 }}
-                          >
-                            <motion.div
-                              className={`p-3 bg-primary/10 rounded-lg ${stat.color}`}
-                              whileHover={{ backgroundColor: "rgba(59, 130, 246, 0.2)" }}
-                            >
-                              <IconComponent className="w-6 h-6" />
-                            </motion.div>
-                          </motion.div>
-                          <motion.div
-                            className="text-3xl font-heading font-bold text-primary mb-1"
-                            initial={{ scale: 0 }}
-                            whileInView={{ scale: 1 }}
-                            viewport={{ once: true }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 200,
-                              delay: idx * 0.1,
-                            }}
-                          >
-                            {stat.value}
-                          </motion.div>
-                          <div className="text-sm text-foreground/70 font-medium">
-                            {stat.label}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  </HoverAnimation>
+                  <Reveal key={stat.label} direction="up" delay={idx * 0.06}>
+                    <div className="flex items-center gap-4 rounded-sm border border-[#ece6db] bg-[#fbfaf8] p-4 md:p-5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <IconComponent className="h-5 w-5" strokeWidth={1.7} />
+                      </span>
+                      <div>
+                        <p className="asi-display text-2xl leading-none text-navy md:text-3xl">
+                          {stat.value}
+                        </p>
+                        <p className="mt-1 font-ui text-[0.7rem] font-bold uppercase tracking-[0.13em] text-slate-500">
+                          {stat.label}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
                 );
               })}
-            </StaggerContainer>
+            </div>
           </div>
         </section>
       )}
 
       {loading && <LoadingState message="Loading projects..." icon={Target} />}
 
-      {/* Our Recent Events Section */}
-      <section className="py-16 md:py-20 bg-muted/30 border-b border-border">
-        <div className="container mx-auto px-4">
-          <ScrollAnimation direction="up" delay={0.2}>
-            <div className="mb-8">
-              <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-2">
-                Our Recent Events
-              </h2>
-              <p className="text-foreground/70">
-                Join us in upcoming programs and ministry activities
-              </p>
-            </div>
-          </ScrollAnimation>
+      {/* Recent Events — mist strip */}
+      <StripSection label="Events" tone="mist">
+        <SectionIntro
+          title="Our Recent Events"
+          description="Join us in upcoming programs and ministry activities"
+        />
 
+        <div className="mt-9">
           {eventsLoading ? (
             <LoadingState message="Loading events..." icon={Calendar} />
           ) : events.length === 0 ? (
-            <div className="text-center py-10 text-foreground/70">
+            <div className="rounded-sm border border-dashed border-[#c9d7e2] bg-white/70 px-6 py-12 text-center text-sm text-slate-600">
               No upcoming events yet.
             </div>
           ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.15} direction="up" detectScrollDirection>
-              {events.map((event) => (
-                <HoverAnimation key={event.id} scale={1.02} y={-6}>
-                  <Link to={`/events/${event.id}`} className="block h-full">
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <CardTitle className="text-lg text-primary line-clamp-2">
-                          {event.title}
-                        </CardTitle>
-                        <CardDescription className="text-sm">
-                          {new Date(event.date).toLocaleDateString()} • {event.time} • {event.location}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed line-clamp-3 mb-3">
-                          {event.description}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <Badge variant="outline" className="text-xs">
-                            {event.category}
-                          </Badge>
-                          <Button asChild size="sm" variant="outline" className="pointer-events-none">
-                            <span>Read More</span>
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {events.map((event, i) => (
+                <Reveal key={event.id} direction="up" delay={Math.min(i, 5) * 0.06} className="h-full">
+                  <Link to={`/events/${event.id}`} className="group block h-full">
+                    <article className="asi-panel flex h-full flex-col p-5">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="asi-chip">{event.category}</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-accent group-hover:text-navy">
+                          <Calendar className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <h3 className="line-clamp-2 font-ui text-[1.02rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.76rem] text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-primary" />
+                          {new Date(event.date).toLocaleDateString()}
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span>{event.time}</span>
+                      </p>
+                      <p className="mt-1 inline-flex items-center gap-1 text-[0.76rem] text-slate-600">
+                        <MapPin className="h-3.5 w-3.5 text-primary" />
+                        {event.location}
+                      </p>
+                      <p className="mt-3 line-clamp-3 flex-1 text-[0.88rem] leading-relaxed text-slate-600">
+                        {event.description}
+                      </p>
+                      <span className="asi-link-arrow pt-4">
+                        Read More
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
+                    </article>
                   </Link>
-                </HoverAnimation>
+                </Reveal>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
-      </section>
+      </StripSection>
 
-      {/* Featured Projects Section */}
+      {/* Featured Projects — parchment strip */}
       {featuredProjects.length > 0 && (
-        <section className="py-16 md:py-24 bg-gradient-to-br from-accent/10 via-background to-secondary/10">
-          <div className="container mx-auto px-4">
-            <ScrollAnimation direction="up" delay={0.2}>
-              <div className="mb-8">
-                <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-2">
-                  Featured Projects
-                </h2>
-                <p className="text-foreground/70">
-                  Highlighted initiatives making significant impact in evangelism
-                </p>
-              </div>
-            </ScrollAnimation>
-            <StaggerContainer
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
-              staggerDelay={0.3}
-              direction="up"
-            >
-              {featuredProjects.map((project, idx) => (
-                <HoverAnimation key={idx} scale={1.02} y={-8}>
-                  <motion.div
-                    className="h-full"
-                    whileHover={{ rotateY: 5, rotateX: 5 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    style={{ perspective: 1000 }}
-                  >
-                    <Card className="h-full flex flex-col border-2 hover:border-primary/50 hover:shadow-2xl transition-all group bg-gradient-to-br from-white to-primary/5">
-                      <CardHeader className="flex-shrink-0">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="p-3 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-                            {getIcon(project.category)}
-                          </div>
-                          <div className="flex flex-col gap-2">
-                            {getStatusBadge(project.status)}
-                            <Badge variant="outline" className="text-xs">
-                              {project.year}
-                            </Badge>
-                          </div>
-                        </div>
-                        <CardTitle className="text-xl text-primary mb-2 min-h-[56px]">
-                          {project.name}
-                        </CardTitle>
-                        <CardDescription className="flex items-center gap-2">
-                          <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                            {project.topic}
-                          </Badge>
-                          <span className="text-xs">•</span>
-                          <span className="text-xs">{project.category}</span>
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="flex-1 flex flex-col min-h-0">
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4 flex-1 min-h-[100px]">
-                          {project.description}
-                        </p>
-                        <div className="pt-4 border-t border-border mt-auto flex-shrink-0">
-                          <p className="text-xs text-foreground/60">
-                            <span className="font-semibold">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                </HoverAnimation>
-              ))}
-            </StaggerContainer>
+        <StripSection label="Featured" tone="parchment">
+          <SectionIntro
+            title="Featured Projects"
+            description="Highlighted initiatives making significant impact in evangelism"
+          />
+          <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featuredProjects.map((project, idx) => (
+              <Reveal key={idx} direction="up" delay={Math.min(idx, 5) * 0.06} className="h-full">
+                <ProjectCard project={project} />
+              </Reveal>
+            ))}
           </div>
-        </section>
+        </StripSection>
       )}
 
       {loading && <LoadingState message="Loading all projects..." icon={Target} />}
 
       {!loading && projects.length === 0 && (
-        <section className="py-16 md:py-24 bg-white">
-          <div className="container mx-auto px-4 text-center">
-            <p className="text-foreground/70">No projects available yet.</p>
+        <StripSection label="Projects" tone="white">
+          <div className="rounded-sm border border-dashed border-border bg-[#fbfaf8] px-6 py-14 text-center">
+            <Target className="mx-auto mb-4 h-14 w-14 text-primary/35" strokeWidth={1.4} />
+            <p className="text-sm text-slate-600">No projects available yet.</p>
           </div>
-        </section>
+        </StripSection>
       )}
 
-      {/* All Projects with Tabs */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="mb-8">
-            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-2">
-              All Projects
-            </h2>
-            <p className="text-foreground/70">
-              Browse all our evangelical initiatives by status or category
-            </p>
-          </div>
+      {/* All Projects with Tabs — white strip */}
+      <StripSection label="All Projects" tone="white">
+        <SectionIntro
+          title="All Projects"
+          description="Browse all our evangelical initiatives by status or category"
+        />
 
-          <div className="mb-6">
-            <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-foreground/70">
-                <Filter className="w-4 h-4" />
-                <span>Filter by date:</span>
-              </div>
-              <Tabs value={dateFilter} onValueChange={(value) => setDateFilter(value as "all" | "past" | "ongoing" | "future")} className="w-auto">
-                <TabsList className="grid grid-cols-4">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="past">Past</TabsTrigger>
-                  <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-                  <TabsTrigger value="future">Future</TabsTrigger>
-                </TabsList>
-              </Tabs>
+        <div className="mt-8 space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <Filter className="h-4 w-4 text-primary" />
+              <span>Filter by date:</span>
             </div>
+            <Tabs
+              value={dateFilter}
+              onValueChange={(value) =>
+                setDateFilter(value as "all" | "past" | "ongoing" | "future")
+              }
+              className="w-auto"
+            >
+              <TabsList className="grid h-auto grid-cols-4 rounded-sm border border-[#e7e0d4] bg-[#f7f3ea] p-1">
+                <TabsTrigger
+                  value="all"
+                  className="rounded-sm px-4 py-1.5 font-ui text-[0.76rem] font-semibold text-slate-600 data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm"
+                >
+                  All
+                </TabsTrigger>
+                <TabsTrigger
+                  value="past"
+                  className="rounded-sm px-4 py-1.5 font-ui text-[0.76rem] font-semibold text-slate-600 data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm"
+                >
+                  Past
+                </TabsTrigger>
+                <TabsTrigger
+                  value="ongoing"
+                  className="rounded-sm px-4 py-1.5 font-ui text-[0.76rem] font-semibold text-slate-600 data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm"
+                >
+                  Ongoing
+                </TabsTrigger>
+                <TabsTrigger
+                  value="future"
+                  className="rounded-sm px-4 py-1.5 font-ui text-[0.76rem] font-semibold text-slate-600 data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm"
+                >
+                  Future
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 mb-8">
-              <TabsTrigger value="all">All Projects</TabsTrigger>
-              <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-              <TabsTrigger value="completed">Completed</TabsTrigger>
-              <TabsTrigger value="documentary">Documentary</TabsTrigger>
-              <TabsTrigger value="posters">Posters</TabsTrigger>
+            <TabsList className={tabListClass}>
+              <TabsTrigger value="all" className={tabTriggerClass}>
+                All Projects
+              </TabsTrigger>
+              <TabsTrigger value="ongoing" className={tabTriggerClass}>
+                Ongoing
+              </TabsTrigger>
+              <TabsTrigger value="completed" className={tabTriggerClass}>
+                Completed
+              </TabsTrigger>
+              <TabsTrigger value="documentary" className={tabTriggerClass}>
+                Documentary
+              </TabsTrigger>
+              <TabsTrigger value="posters" className={tabTriggerClass}>
+                Posters
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="all" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredProjects.map((project, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="p-3 bg-primary/10 rounded-lg">
-                              {getIcon(project.category)}
-                            </div>
-                            <div className="flex-1">
-                              <CardTitle className="text-lg text-primary mb-1">
-                                {project.name}
-                              </CardTitle>
-                              <CardDescription>{project.category} • {project.year}</CardDescription>
-                            </div>
-                          </div>
-                          {getStatusBadge(project.status)}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                            {project.topic}
-                          </Badge>
-                          {project.featured && (
-                            <Badge variant="outline" className="text-xs">
-                              Featured
-                            </Badge>
-                          )}
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4">
-                          {project.description}
-                        </p>
-                        <div className="bg-muted/50 rounded-lg p-3">
-                          <p className="text-xs">
-                            <span className="font-semibold text-foreground">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+            <TabsContent value="all" className="mt-7">
+              {renderGrid(filteredProjects)}
             </TabsContent>
-
-            <TabsContent value="ongoing" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredProjects.filter(p => p.status === "ongoing").map((project, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="p-3 bg-primary/10 rounded-lg">
-                              {getIcon(project.category)}
-                            </div>
-                            <div className="flex-1">
-                              <CardTitle className="text-lg text-primary mb-1">
-                                {project.name}
-                              </CardTitle>
-                              <CardDescription>{project.category} • {project.year}</CardDescription>
-                            </div>
-                          </div>
-                          {getStatusBadge(project.status)}
-                        </div>
-                        <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                          {project.topic}
-                        </Badge>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4">
-                          {project.description}
-                        </p>
-                        <div className="bg-muted/50 rounded-lg p-3">
-                          <p className="text-xs">
-                            <span className="font-semibold text-foreground">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+            <TabsContent value="ongoing" className="mt-7">
+              {renderGrid(filteredProjects.filter((p) => p.status === "ongoing"))}
             </TabsContent>
-
-            <TabsContent value="completed" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredProjects.filter(p => p.status === "completed").map((project, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="p-3 bg-primary/10 rounded-lg">
-                              {getIcon(project.category)}
-                            </div>
-                            <div className="flex-1">
-                              <CardTitle className="text-lg text-primary mb-1">
-                                {project.name}
-                              </CardTitle>
-                              <CardDescription>{project.category} • {project.year}</CardDescription>
-                            </div>
-                          </div>
-                          {getStatusBadge(project.status)}
-                        </div>
-                        <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                          {project.topic}
-                        </Badge>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4">
-                          {project.description}
-                        </p>
-                        <div className="bg-muted/50 rounded-lg p-3">
-                          <p className="text-xs">
-                            <span className="font-semibold text-foreground">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+            <TabsContent value="completed" className="mt-7">
+              {renderGrid(filteredProjects.filter((p) => p.status === "completed"))}
             </TabsContent>
-
-            <TabsContent value="documentary" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredProjects.filter(p => p.category === "Documentary").map((project, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="p-3 bg-primary/10 rounded-lg">
-                              {getIcon(project.category)}
-                            </div>
-                            <div className="flex-1">
-                              <CardTitle className="text-lg text-primary mb-1">
-                                {project.name}
-                              </CardTitle>
-                              <CardDescription>{project.category} • {project.year}</CardDescription>
-                            </div>
-                          </div>
-                          {getStatusBadge(project.status)}
-                        </div>
-                        <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                          {project.topic}
-                        </Badge>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4">
-                          {project.description}
-                        </p>
-                        <div className="bg-muted/50 rounded-lg p-3">
-                          <p className="text-xs">
-                            <span className="font-semibold text-foreground">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+            <TabsContent value="documentary" className="mt-7">
+              {renderGrid(filteredProjects.filter((p) => p.category === "Documentary"))}
             </TabsContent>
-
-            <TabsContent value="posters" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredProjects.filter(p => p.category === "Posters").map((project, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    <Card className="h-full border-2 hover:border-primary/50 hover:shadow-lg transition-all">
-                      <CardHeader>
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="p-3 bg-primary/10 rounded-lg">
-                              {getIcon(project.category)}
-                            </div>
-                            <div className="flex-1">
-                              <CardTitle className="text-lg text-primary mb-1">
-                                {project.name}
-                              </CardTitle>
-                              <CardDescription>{project.category} • {project.year}</CardDescription>
-                            </div>
-                          </div>
-                          {getStatusBadge(project.status)}
-                        </div>
-                        <Badge className={`${getBadgeColor(project.topic)} text-xs`}>
-                          {project.topic}
-                        </Badge>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground/80 text-sm leading-relaxed mb-4">
-                          {project.description}
-                        </p>
-                        <div className="bg-muted/50 rounded-lg p-3">
-                          <p className="text-xs">
-                            <span className="font-semibold text-foreground">Distribution:</span>{" "}
-                            <span className="text-foreground/70">{project.distribution}</span>
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+            <TabsContent value="posters" className="mt-7">
+              {renderGrid(filteredProjects.filter((p) => p.category === "Posters"))}
             </TabsContent>
           </Tabs>
         </div>
-      </section>
+      </StripSection>
 
-      {/* Project Submission Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-8">
-            Project Submission Process
-          </h2>
+      {/* Project Submission Process — sage strip, numbered step grid */}
+      <StripSection label="Process" tone="sage">
+        <SectionIntro
+          title="Project Submission Process"
+          description="From a simple idea to a published evangelical project—six clear steps led by our committee and members."
+        />
 
-          <div className="space-y-4 mb-8">
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                1
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {submissionSteps.map((step, i) => (
+            <Reveal key={step.title} direction="up" delay={Math.min(i, 5) * 0.06} className="h-full">
+              <div className="asi-panel flex h-full gap-4 p-5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy font-ui text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-ui text-[0.98rem] font-bold text-navy">{step.title}</h3>
+                  <p className="mt-1 text-[0.86rem] leading-relaxed text-slate-600">{step.text}</p>
+                </div>
               </div>
-              <div>
-                <p className="font-semibold text-primary">Submit Proposal</p>
-                <p className="text-foreground/70 text-sm">
-                  Any SYPE member can submit a project proposal
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                2
-              </div>
-              <div>
-                <p className="font-semibold text-primary">Committee Review</p>
-                <p className="text-foreground/70 text-sm">
-                  Committee approves and discusses the proposed project
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                3
-              </div>
-              <div>
-                <p className="font-semibold text-primary">Member Enrollment</p>
-                <p className="text-foreground/70 text-sm">
-                  Members volunteer for projects that match their interests
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                4
-              </div>
-              <div>
-                <p className="font-semibold text-primary">Production</p>
-                <p className="text-foreground/70 text-sm">
-                  Selected team produces the project with excellence
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                5
-              </div>
-              <div>
-                <p className="font-semibold text-primary">Review & Feedback</p>
-                <p className="text-foreground/70 text-sm">
-                  Committee reviews completed project (6 hours) and members
-                  provide feedback (12 hours)
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex-shrink-0">
-                6
-              </div>
-              <div>
-                <p className="font-semibold text-primary">Distribution</p>
-                <p className="text-foreground/70 text-sm">
-                  Share across WhatsApp groups, Facebook, YouTube, websites, and
-                  all available channels
-                </p>
-              </div>
-            </div>
-          </div>
+            </Reveal>
+          ))}
         </div>
-      </section>
+      </StripSection>
 
-      {/* Impact Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-6">
-            Making an Impact
-          </h2>
-          <p className="text-foreground/70 text-lg leading-relaxed mb-8">
-            Through diverse projects in documentaries, posters, and articles,
-            SYPE Ministry is reaching thousands with the Gospel message. Each
-            project is designed with careful planning, professional execution,
-            and strategic distribution to maximize impact across digital and
-            traditional platforms.
-          </p>
-          <p className="text-foreground/70 text-lg leading-relaxed mb-8">
-            Every SYPE member can contribute their unique talents and
-            professions to make these projects successful and bring the message
-            of Christ to more people.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              asChild
-              className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-base font-semibold rounded-lg"
-            >
-              <Link to="/membership">Join Our Projects</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-black text-black hover:bg-black hover:text-white px-8 py-6 text-base font-semibold rounded-lg"
-            >
-              <Link to="/contact">Contact Us</Link>
-            </Button>
+      {/* Impact CTA */}
+      <section className="relative scroll-mt-20 overflow-hidden bg-[#172b45] py-16 md:py-20">
+        <div className="asi-dots pointer-events-none absolute inset-0 opacity-50" />
+        <div className="pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-sky/15 blur-3xl" />
+        <div className="asi-shell relative">
+          <Reveal direction="up" className="mx-auto max-w-2xl text-center">
+            <h2 className="asi-display text-3xl !text-white md:text-[2.5rem]">Making an Impact</h2>
+            <p className="asi-body mx-auto mt-4 max-w-xl text-base !text-white/85 md:text-lg">
+              Diverse projects, one mission — reaching thousands with the Gospel message.
+            </p>
+          </Reveal>
+
+          <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+            {[
+              {
+                icon: Target,
+                title: "Reaching Thousands",
+                text: "Documentaries, posters, and articles carry the Gospel across digital and traditional platforms.",
+              },
+              {
+                icon: TrendingUp,
+                title: "Designed for Impact",
+                text: "Every project is carefully planned, professionally executed, and strategically distributed.",
+              },
+              {
+                icon: Users,
+                title: "Powered by Members",
+                text: "Every SYPE member contributes their talents and professions to bring Christ to more people.",
+              },
+            ].map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.title} direction="up" delay={i * 0.08} className="h-full">
+                  <div className="flex h-full flex-col items-start rounded-sm border border-white/10 bg-white/[0.06] p-6 backdrop-blur-sm">
+                    <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent/20 text-accent">
+                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="asi-display text-xl !text-white">{item.title}</h3>
+                    <p className="mt-2 text-[0.92rem] leading-relaxed text-white/75">
+                      {item.text}
+                    </p>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
+
+          <Reveal direction="up" delay={0.15}>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Link to="/membership" className="asi-gold-btn">
+                Join Our Projects
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/contact" className="asi-outline-btn">
+                Contact Us
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </Layout>

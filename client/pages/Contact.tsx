@@ -1,13 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Mail, Phone, Youtube, MapPin, Send, MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import { Mail, Phone, Youtube, MapPin, Send, MessageCircle, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
 import { buildApiUrl } from "@/lib/apiConfig";
 
 export default function Contact() {
@@ -40,7 +38,7 @@ export default function Contact() {
 
       setSubmitStatus("success");
       setFormData({ name: "", email: "", subject: "", message: "" });
-      
+
       // Reset success message after 5 seconds
       setTimeout(() => setSubmitStatus("idle"), 5000);
     } catch (error: any) {
@@ -96,136 +94,88 @@ export default function Contact() {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
+  const inputClass =
+    "mt-1.5 h-11 w-full rounded-sm border border-[#ddd8cf] bg-[#fbfaf8] px-3.5 text-sm text-navy outline-none transition-colors placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/15";
 
   return (
     <Layout>
-      <div id="contact" className="min-h-screen bg-white py-12 md:py-20 scroll-mt-20">
-        <div className="container mx-auto px-4">
-          {/* Header */}
-          <ScrollAnimation direction="up" delay={0.2}>
-            <div className="text-center mb-12">
-              <h1 className="font-heading font-bold text-4xl md:text-5xl text-primary mb-4">
-                Get In Touch
-              </h1>
-              <p className="text-lg text-foreground/70 max-w-2xl mx-auto leading-relaxed">
-                Have questions or want to connect with SYPE Ministry? Reach out to us via email, phone, or through our social media channels.
-              </p>
-            </div>
-          </ScrollAnimation>
+      <div id="contact" className="scroll-mt-20">
+        <PageHero
+          title="Get In Touch"
+          description="Have questions or want to connect with SYPE Ministry? Reach out to us via email, phone, or through our social media channels."
+        />
 
-          {/* Contact Cards */}
-          <StaggerContainer
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-12 items-stretch"
-            staggerDelay={0.15}
-            direction="up"
-          >
+        {/* Contact channels — parchment strip */}
+        <StripSection label="Reach Us" tone="ivory">
+          <SectionIntro
+            title="Ways to Reach Us"
+          />
+
+          <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {contactInfo.map((info, index) => {
               const Icon = info.icon;
-              const CardComponent = info.link ? (
-                <HoverAnimation key={index} scale={1.02} y={-5} className="h-full">
-                  <a
-                    href={info.link}
-                    target={info.link.startsWith("http") ? "_blank" : undefined}
-                    rel={info.link.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="block h-full"
-                  >
-                    <Card className="h-full hover:shadow-xl transition-all duration-300 cursor-pointer border-2 hover:border-primary bg-gradient-to-br from-white to-primary/5 flex flex-col">
-                      <CardHeader className="flex-shrink-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <motion.div
-                            className="p-2 bg-primary/10 rounded-lg flex-shrink-0"
-                            whileHover={{ rotate: 360, scale: 1.2 }}
-                            transition={{ duration: 0.6 }}
-                          >
-                            <Icon className="w-5 h-5 text-primary" />
-                          </motion.div>
-                          <CardTitle className="text-base lg:text-sm leading-tight">{info.title}</CardTitle>
-                        </div>
-                        <CardDescription className="text-xs">{info.description}</CardDescription>
-                      </CardHeader>
-                      <CardContent className="flex-1 flex items-center min-w-0">
-                        <p
-                          className={
-                            info.title === "Phone"
-                              ? "w-full text-left font-medium text-[11px] md:text-sm whitespace-nowrap overflow-hidden text-ellipsis"
-                              : "text-foreground font-medium text-sm"
-                          }
-                        >
-                          {info.content}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </a>
-                </HoverAnimation>
-              ) : (
-                <HoverAnimation key={index} scale={1.02} y={-5} className="h-full">
-                  <Card className="h-full border-2 bg-gradient-to-br from-white to-primary/5 flex flex-col">
-                    <CardHeader className="flex-shrink-0">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
-                          <Icon className="w-5 h-5 text-primary" />
-                        </div>
-                        <CardTitle className="text-base lg:text-sm leading-tight">{info.title}</CardTitle>
-                      </div>
-                      <CardDescription className="text-xs">{info.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1 flex items-center min-w-0">
-                      <p
-                        className={
-                          info.title === "Phone"
-                            ? "w-full text-left font-medium text-[11px] md:text-sm whitespace-nowrap overflow-hidden text-ellipsis"
-                            : "text-foreground font-medium text-sm"
-                        }
-                      >
-                        {info.content}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </HoverAnimation>
+              const inner = (
+                <div className="asi-panel flex h-full flex-col p-5">
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-accent group-hover:text-navy">
+                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="font-ui text-base font-bold leading-tight text-navy">
+                      {info.title}
+                    </h3>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600">{info.description}</p>
+                  <p className="mt-2 break-words font-ui text-sm font-semibold text-primary">
+                    {info.content}
+                  </p>
+                </div>
               );
 
-              return CardComponent;
+              return (
+                <Reveal key={info.title} direction="up" delay={Math.min(index, 4) * 0.07} className="h-full">
+                  {info.link ? (
+                    <a
+                      href={info.link}
+                      target={info.link.startsWith("http") ? "_blank" : undefined}
+                      rel={info.link.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="group block h-full"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <div className="group block h-full">{inner}</div>
+                  )}
+                </Reveal>
+              );
             })}
-          </StaggerContainer>
+          </div>
+        </StripSection>
 
-          {/* Contact Form Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        {/* Form + info — white, two-column with navy side panel */}
+        <StripSection label="Write to Us" tone="white">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Contact Form */}
-            <ScrollAnimation direction="right" delay={0.4}>
-              <Card className="border-2 bg-gradient-to-br from-white to-primary/5">
-                <CardHeader>
-                  <CardTitle className="text-2xl flex items-center gap-2">
-                    <Send className="w-6 h-6 text-primary" />
-                    Send Us a Message
-                  </CardTitle>
-                  <CardDescription>
-                    Fill out the form below and we'll get back to you as soon as possible.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSubmit} className="space-y-4">
+            <Reveal direction="right" className="lg:col-span-7">
+              <div className="rounded-sm border border-[#e7e0d4] bg-white p-6 md:p-8">
+                <div className="mb-6 flex items-start gap-3">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Send className="h-5 w-5" strokeWidth={1.7} />
+                  </span>
+                  <div>
+                    <h2 className="asi-display text-2xl">Send Us a Message</h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Fill out the form below and we&apos;ll get back to you as soon as possible.
+                    </p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <Label htmlFor="name">Name *</Label>
-                      <Input
+                      <label htmlFor="name" className="font-ui text-[0.78rem] font-semibold text-navy">
+                        Name *
+                      </label>
+                      <input
                         id="name"
                         name="name"
                         type="text"
@@ -233,12 +183,14 @@ export default function Contact() {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="Your full name"
-                        className="mt-1"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email">Email *</Label>
-                      <Input
+                      <label htmlFor="email" className="font-ui text-[0.78rem] font-semibold text-navy">
+                        Email *
+                      </label>
+                      <input
                         id="email"
                         name="email"
                         type="email"
@@ -246,152 +198,166 @@ export default function Contact() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="your.email@example.com"
-                        className="mt-1"
+                        className={inputClass}
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="subject">Subject *</Label>
-                      <Input
-                        id="subject"
-                        name="subject"
-                        type="text"
-                        required
-                        value={formData.subject}
-                        onChange={handleChange}
-                        placeholder="What is this regarding?"
-                        className="mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="message">Message *</Label>
-                      <Textarea
-                        id="message"
-                        name="message"
-                        required
-                        value={formData.message}
-                        onChange={handleChange}
-                        placeholder="Tell us how we can help you..."
-                        rows={6}
-                        className="mt-1"
-                      />
-                    </div>
-                    {submitStatus === "success" && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-3 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm"
-                      >
-                        Thank you! Your message has been sent. We'll get back to you soon.
-                      </motion.div>
-                    )}
-                    {submitStatus === "error" && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-3 bg-red-100 border border-red-300 text-red-800 rounded-lg text-sm"
-                      >
-                        Something went wrong. Please try again or contact us directly.
-                      </motion.div>
-                    )}
-                    <Button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  </div>
+                  <div>
+                    <label htmlFor="subject" className="font-ui text-[0.78rem] font-semibold text-navy">
+                      Subject *
+                    </label>
+                    <input
+                      id="subject"
+                      name="subject"
+                      type="text"
+                      required
+                      value={formData.subject}
+                      onChange={handleChange}
+                      placeholder="What is this regarding?"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="message" className="font-ui text-[0.78rem] font-semibold text-navy">
+                      Message *
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      required
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Tell us how we can help you..."
+                      rows={6}
+                      className="mt-1.5 w-full rounded-sm border border-[#ddd8cf] bg-[#fbfaf8] px-3.5 py-3 text-sm text-navy outline-none transition-colors placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    />
+                  </div>
+                  {submitStatus === "success" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="rounded-sm border border-sage/40 bg-sage/10 p-3 text-sm text-[#1f4d3d]"
                     >
-                      {isSubmitting ? (
-                        <span className="flex items-center gap-2">
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                            className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full"
-                          />
-                          Sending...
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-2">
-                          <Send className="w-4 h-4" />
-                          Send Message
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </ScrollAnimation>
+                      Thank you! Your message has been sent. We&apos;ll get back to you soon.
+                    </motion.div>
+                  )}
+                  {submitStatus === "error" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="rounded-sm border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+                    >
+                      Something went wrong. Please try again or contact us directly.
+                    </motion.div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="asi-gold-btn w-full disabled:opacity-60"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center gap-2">
+                        <motion.span
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                          className="h-4 w-4 rounded-full border-2 border-navy border-t-transparent"
+                        />
+                        Sending...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Send className="h-4 w-4" />
+                        Send Message
+                      </span>
+                    )}
+                  </button>
+                </form>
+              </div>
+            </Reveal>
 
-            {/* Additional Info Section */}
-            <ScrollAnimation direction="left" delay={0.4}>
-              <Card className="h-full border-2 bg-gradient-to-br from-white to-primary/5">
-                <CardHeader>
-                  <CardTitle className="text-2xl">We'd Love to Hear From You</CardTitle>
-                  <CardDescription className="text-base">
-                    Whether you're interested in joining the ministry, have questions about our programs, or want to support our evangelism efforts, we're here to help.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="font-semibold text-primary mb-2 flex items-center gap-2">
-                        <Mail className="w-5 h-5" />
-                        Response Time
-                      </h3>
-                      <p className="text-foreground/70">
-                        We typically respond to emails and messages within 24-48 hours. For urgent matters, please call us directly.
-                      </p>
+            {/* Additional Info — navy side panel */}
+            <Reveal direction="left" delay={0.1} className="lg:col-span-5">
+              <div className="relative flex h-full flex-col overflow-hidden rounded-sm bg-[#172b45] p-6 text-white md:p-8">
+                <div className="asi-dots pointer-events-none absolute inset-0 opacity-40" />
+                <div className="relative">
+                  <h2 className="asi-display text-2xl !text-white">
+                    We&apos;d Love to Hear From You
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-white/85">
+                    Whether you&apos;re interested in joining the ministry, have questions about our
+                    programs, or want to support our evangelism efforts, we&apos;re here to help.
+                  </p>
+
+                  <div className="mt-7 space-y-5">
+                    <div className="flex gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent">
+                        <Mail className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h3 className="font-ui text-sm font-bold text-white">Response Time</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-white/80">
+                          We typically respond to emails and messages within 24-48 hours. For urgent
+                          matters, please call us directly.
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-primary mb-2 flex items-center gap-2">
-                        <Phone className="w-5 h-5" />
-                        Office Hours
-                      </h3>
-                      <p className="text-foreground/70">
-                        Our team is available Monday through Friday, 9:00 AM - 5:00 PM (Rwanda Time). You can also reach us through WhatsApp at any time.
-                      </p>
-                    </div>
-                    <div className="pt-4 border-t border-border">
-                      <h3 className="font-semibold text-primary mb-3">Quick Actions</h3>
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap gap-2">
-                          <Button asChild variant="outline" size="sm">
-                            <a href="/membership">Join Ministry</a>
-                          </Button>
-                          <Button asChild variant="outline" size="sm">
-                            <a href="/donations">Support Us</a>
-                          </Button>
-                          <Button asChild variant="outline" size="sm">
-                            <a href="/faqs">View FAQs</a>
-                          </Button>
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                          <Button
-                            asChild
-                            variant="default"
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2"
-                          >
-                            <a href="mailto:sypeministry@gmail.com" className="inline-flex items-center gap-2">
-                              <Mail className="w-4 h-4" />
-                              Email Us
-                            </a>
-                          </Button>
-                          <Button
-                            asChild
-                            variant="default"
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2"
-                          >
-                            <a href="tel:+250780430990" className="inline-flex items-center gap-2">
-                              <Phone className="w-4 h-4" />
-                              Call Us
-                            </a>
-                          </Button>
-                        </div>
+                    <div className="flex gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent">
+                        <Phone className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h3 className="font-ui text-sm font-bold text-white">Office Hours</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-white/80">
+                          Our team is available Monday through Friday, 9:00 AM - 5:00 PM (Rwanda
+                          Time). You can also reach us through WhatsApp at any time.
+                        </p>
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </ScrollAnimation>
+
+                  <div className="mt-7 border-t border-white/15 pt-6">
+                    <h3 className="mb-3 font-ui text-[0.7rem] font-bold uppercase tracking-[0.22em] text-white/75">
+                      Quick Actions
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        to="/membership"
+                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                      >
+                        Join Ministry
+                        <ArrowRight size={13} />
+                      </Link>
+                      <Link
+                        to="/donations"
+                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                      >
+                        Support Us
+                        <ArrowRight size={13} />
+                      </Link>
+                      <Link
+                        to="/faqs"
+                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                      >
+                        View FAQs
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                    <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                      <a href="mailto:sypeministry@gmail.com" className="asi-gold-btn !py-2.5 !text-[0.72rem]">
+                        <Mail className="h-4 w-4" />
+                        Email Us
+                      </a>
+                      <a href="tel:+250780430990" className="asi-outline-btn !py-2.5 !text-[0.72rem]">
+                        <Phone className="h-4 w-4" />
+                        Call Us
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
           </div>
-        </div>
+        </StripSection>
       </div>
     </Layout>
   );

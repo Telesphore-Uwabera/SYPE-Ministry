@@ -1,21 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Download, Calendar, User, Search as SearchIcon, Filter as FilterIcon, Minus, Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
-import ScrollAnimation, { StaggerContainer, HoverAnimation } from "@/components/ScrollAnimation";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import {
+  BookOpen,
+  Download,
+  Calendar,
+  User,
+  Search as SearchIcon,
+  Filter as FilterIcon,
+  Minus,
+  Plus,
+  Sparkles,
+  ArrowRight,
+} from "lucide-react";
 import { Book } from "@/types/admin";
-import { Input } from "@/components/ui/input";
 import { buildApiUrl } from "@/lib/apiConfig";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { useNavigate, useParams } from "react-router-dom";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 // Ensure the worker is bundled by Vite and served as a real JS asset (not SPA fallback HTML)
@@ -54,23 +61,19 @@ export default function Library() {
     const fetchBooks = async () => {
       try {
         const apiUrl = buildApiUrl("/api/books");
-        console.log("Fetching books from:", apiUrl);
-        
         const res = await fetch(apiUrl);
-        
+
         if (!res.ok) {
           const errorText = await res.text();
           console.error(`HTTP error! status: ${res.status}`, errorText);
           throw new Error(`HTTP error! status: ${res.status}`);
         }
-        
+
         const data = await res.json();
-        console.log("Books data received:", data);
-        
+
         if (Array.isArray(data)) {
           setBooks(data);
         } else {
-          console.warn("Books data is not an array:", data);
           setBooks([]);
         }
         setLoading(false);
@@ -80,7 +83,7 @@ export default function Library() {
         setBooks([]);
       }
     };
-    
+
     fetchBooks();
   }, []);
 
@@ -88,25 +91,29 @@ export default function Library() {
   const getFilteredBooks = () => {
     let filtered = [...books];
 
-    // Filter by date
     if (dateFilter === "past") {
-      // Books published/uploaded more than 30 days ago
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       filtered = filtered.filter((book) => {
-        const bookDate = book.publishDate ? new Date(book.publishDate) : book.uploadDate ? new Date(book.uploadDate) : null;
+        const bookDate = book.publishDate
+          ? new Date(book.publishDate)
+          : book.uploadDate
+          ? new Date(book.uploadDate)
+          : null;
         return bookDate && bookDate < thirtyDaysAgo;
       });
     } else if (dateFilter === "ongoing") {
-      // Recently published/uploaded books (within last 30 days) or currently popular
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       filtered = filtered.filter((book) => {
-        const bookDate = book.publishDate ? new Date(book.publishDate) : book.uploadDate ? new Date(book.uploadDate) : null;
+        const bookDate = book.publishDate
+          ? new Date(book.publishDate)
+          : book.uploadDate
+          ? new Date(book.uploadDate)
+          : null;
         return bookDate && bookDate >= thirtyDaysAgo;
       });
     } else if (dateFilter === "future") {
-      // Books with future publish dates
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       filtered = filtered.filter((book) => {
@@ -115,7 +122,6 @@ export default function Library() {
       });
     }
 
-    // Filter by category and search query
     return filtered.filter((book) => {
       const matchesCategory = activeCategory === "All" || book.category === activeCategory;
       const matchesSearch =
@@ -198,6 +204,12 @@ export default function Library() {
     return () => container.removeEventListener("scroll", handleScroll);
   }, [pdfNumPages]);
 
+  const pillBase =
+    "inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 font-ui text-[0.75rem] font-semibold transition-all duration-200";
+  const pillActive = "border-navy bg-navy text-white shadow-sm";
+  const pillIdle =
+    "border-[#e0dbd2] bg-[#fbfaf8] text-slate-600 hover:border-primary/45 hover:text-primary";
+
   const renderBooks = () => {
     if (loading) {
       return <LoadingState message="Loading books..." icon={BookOpen} />;
@@ -205,9 +217,9 @@ export default function Library() {
 
     if (filteredBooks.length === 0) {
       return (
-        <div className="text-center py-12">
-          <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-40" />
-          <p className="text-foreground/70 mb-2">
+        <div className="rounded-sm border border-dashed border-[#ddd8cf] bg-[#fbfaf8] px-6 py-14 text-center">
+          <BookOpen className="mx-auto mb-4 h-16 w-16 text-primary/35" strokeWidth={1.3} />
+          <p className="text-sm text-slate-600">
             {searchQuery
               ? "No books found matching your search."
               : activeCategory === "All"
@@ -215,228 +227,216 @@ export default function Library() {
               : `No books found in ${activeCategory} category.`}
           </p>
           {searchQuery && (
-            <Button
-              variant="outline"
+            <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="mt-4"
+              className="asi-outline-light-btn mt-5 !py-2.5 !text-[0.72rem]"
             >
               Clear Search
-            </Button>
+            </button>
           )}
         </div>
       );
     }
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 auto-rows-fr">
-        {filteredBooks.map((book, index) => (
-          <motion.div
-            key={book.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="h-full"
-          >
-            <HoverAnimation scale={1.02} y={-8} className="h-full">
-              <Card className="h-full min-h-[480px] sm:min-h-[520px] overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer group flex flex-col">
-              <div className="relative h-56 overflow-hidden bg-gradient-to-br from-primary/20 to-secondary/20 group/image">
-                {book.coverImage ? (
-                  <img
-                    src={book.coverImage}
-                    alt={book.title}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <BookOpen className="w-20 h-20 text-primary opacity-40" />
-                  </div>
-                )}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {filteredBooks.map((book, index) => {
+          const displayDate = book.publishDate || book.uploadDate;
+          return (
+            <Reveal
+              key={book.id}
+              direction="up"
+              delay={Math.min(index, 5) * 0.05}
+              className="h-full"
+            >
+              <article className="asi-panel group flex h-full flex-col overflow-hidden">
+                <div className="relative h-52 shrink-0 overflow-hidden bg-gradient-to-br from-[#dfe8ef] via-[#eef2f5] to-[#f7f3ea]">
+                  {book.coverImage ? (
+                    <img
+                      src={book.coverImage}
+                      alt={book.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <BookOpen className="h-20 w-20 text-primary/35" strokeWidth={1.2} />
+                    </div>
+                  )}
 
-                {book.fileUrl && (
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                    <Button
-                      size="sm"
-                      className="flex items-center gap-2"
-                      asChild
-                    >
+                  {book.fileUrl && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#172b45]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                       <Link
                         to={`/library/${book.id}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           openReader(book);
                         }}
+                        className="asi-gold-btn !px-5 !py-2.5 !text-[0.72rem]"
                       >
-                        <BookOpen className="w-4 h-4" />
+                        <BookOpen className="h-4 w-4" />
                         Read
                       </Link>
-                    </Button>
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {book.featured && (
-                  <div className="absolute top-2 right-2 bg-accent text-accent-foreground text-xs font-semibold px-2 py-1 rounded">
-                    Featured
+                  {book.featured && (
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-sm bg-accent px-2.5 py-1 font-ui text-[0.62rem] font-bold uppercase tracking-[0.12em] text-navy shadow-sm">
+                      <Sparkles className="h-3 w-3" />
+                      Featured
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="line-clamp-2 font-ui text-[1.02rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary">
+                    {book.title}
+                  </h3>
+
+                  <div className="mt-2 space-y-1 text-[0.76rem] text-slate-600">
+                    {book.author && (
+                      <p className="flex items-center gap-1.5">
+                        <User className="h-3.5 w-3.5 text-primary" strokeWidth={1.8} />
+                        {book.author}
+                      </p>
+                    )}
+                    <p className="flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-primary" strokeWidth={1.8} />
+                      {displayDate
+                        ? new Date(displayDate).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "N/A"}
+                    </p>
                   </div>
-                )}
-              </div>
-              <CardHeader className="shrink-0">
-                <CardTitle className="line-clamp-2 text-base mb-2">{book.title}</CardTitle>
-                {book.author && (
-                  <CardDescription className="flex items-center gap-2 text-xs mb-1">
-                    <User className="w-3 h-3" />
-                    {book.author}
-                  </CardDescription>
-                )}
-                  <CardDescription className="flex items-center gap-2 text-xs">
-                  <Calendar className="w-3 h-3" />
-                  {book.publishDate
-                    ? new Date(book.publishDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })
-                    : book.uploadDate
-                    ? new Date(book.uploadDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })
-                    : "N/A"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col flex-1">
-                <p className="text-sm text-foreground/70 mb-4 flex-1 min-h-[4.5rem]">
-                  {book.description ? truncateWords(book.description, 40) : ""}
-                </p>
-                <div className="flex items-center justify-between gap-2 flex-nowrap">
-                  <span className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full font-medium whitespace-nowrap">
-                    {book.category}
-                  </span>
-                  {book.fileUrl && (
-                    <div className="flex items-center gap-2 flex-nowrap">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex items-center gap-2 whitespace-nowrap"
-                        asChild
-                      >
+
+                  <p className="mt-3 line-clamp-3 flex-1 text-[0.88rem] leading-relaxed text-slate-600">
+                    {book.description ? truncateWords(book.description, 40) : ""}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#efe9dd] pt-4">
+                    <span className="asi-chip whitespace-nowrap !text-[0.62rem]">
+                      {book.category}
+                    </span>
+                    {book.fileUrl && (
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <Link
                           to={`/library/${book.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             openReader(book);
                           }}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-primary/35 px-2.5 font-ui text-[0.72rem] font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                         >
-                          <BookOpen className="w-3 h-3" />
+                          <BookOpen className="h-3.5 w-3.5" />
                           Read
                         </Link>
-                      </Button>
-                      <Button asChild size="sm" variant="outline" className="w-8 px-0" title="Download">
                         <a
                           href={buildApiUrl(`/api/books/${book.id}/download`)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          title="Download"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-primary/35 text-primary transition-colors hover:bg-primary hover:text-white"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download className="h-3.5 w-3.5" />
                           <span className="sr-only">Download</span>
                         </a>
-                      </Button>
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          </HoverAnimation>
-        </motion.div>
-        ))}
+              </article>
+            </Reveal>
+          );
+        })}
       </div>
     );
   };
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary via-secondary to-primary py-16 md:py-20 text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <ScrollAnimation direction="fade" delay={0.2}>
-            <h1 className="font-heading font-bold text-4xl md:text-5xl mb-4">
-              Resource Library
-            </h1>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto mb-6">
-              Access our collection of books, articles, and resources organized by category.
-            </p>
-          </ScrollAnimation>
+      <PageHero
+        title="Resource Library"
+        description="Access our collection of books, articles, and resources organized by category."
+      />
+
+      <StripSection label="Resources" tone="white">
+        <SectionIntro
+          title="Browse the Library"
+          description="Search by title, author, or description, then narrow by date or category."
+        />
+
+        {/* Search and Filter */}
+        <div className="mt-8 grid gap-4 lg:grid-cols-12 lg:items-center">
+          <div className="relative lg:col-span-7">
+            <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              aria-label="Search books"
+              placeholder="Search books by title, author, or description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-11 w-full rounded-sm border border-[#ddd8cf] bg-[#fbfaf8] pl-10 pr-3.5 text-sm text-navy outline-none transition-colors placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/15"
+            />
+          </div>
+          <div className="flex items-center gap-2 text-sm text-slate-600 lg:col-span-5 lg:justify-end">
+            <FilterIcon className="h-4 w-4 text-primary" />
+            <span>
+              {filteredBooks.length} book{filteredBooks.length !== 1 ? "s" : ""} found
+            </span>
+          </div>
         </div>
-      </section>
 
-      {/* Library Content */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4">
-          {/* Search and Filter */}
-          <ScrollAnimation direction="fade" delay={0.4}>
-            <div className="mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
-              <div className="relative flex-1 max-w-md w-full">
-                <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="text"
-                  placeholder="Search books by title, author, or description..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-sm text-foreground/70">
-                  <FilterIcon className="w-4 h-4" />
-                  <span>{filteredBooks.length} book{filteredBooks.length !== 1 ? "s" : ""} found</span>
-                </div>
-              </div>
-            </div>
-          </ScrollAnimation>
-
-          {/* Date Filter Tabs */}
-          <ScrollAnimation direction="fade" delay={0.5}>
-            <div className="mb-8 flex flex-col sm:flex-row gap-4 items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-foreground/70">
-                <Calendar className="w-4 h-4" />
-                <span>Filter by date:</span>
-              </div>
-              <Tabs value={dateFilter} onValueChange={(value) => setDateFilter(value as "all" | "past" | "ongoing" | "future")} className="w-auto">
-                <TabsList className="grid grid-cols-4">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="past">Past</TabsTrigger>
-                  <TabsTrigger value="ongoing">Recent</TabsTrigger>
-                  <TabsTrigger value="future">Future</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
-          </ScrollAnimation>
-
-          {/* Category Tabs */}
-          <ScrollAnimation direction="fade" delay={0.6}>
-            <Tabs value={activeCategory} onValueChange={(value) => setActiveCategory(value as Book["category"] | "All")} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 mb-8 overflow-x-auto">
-                <TabsTrigger value="All">All</TabsTrigger>
-                {BOOK_CATEGORIES.map((category) => (
-                  <TabsTrigger key={category} value={category} className="text-xs md:text-sm">
-                    {category}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-
-              {BOOK_CATEGORIES.map((category) => (
-                <TabsContent key={category} value={category} className="mt-6">
-                  {renderBooks()}
-                </TabsContent>
-              ))}
-              <TabsContent value="All" className="mt-6">
-                {renderBooks()}
-              </TabsContent>
-            </Tabs>
-          </ScrollAnimation>
+        {/* Date Filter */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#efe9dd] pt-5">
+          <span className="mr-1 inline-flex items-center gap-1.5 text-[0.78rem] text-slate-600">
+            <Calendar className="h-4 w-4 text-primary" />
+            Filter by date:
+          </span>
+          {(
+            [
+              { value: "all", label: "All" },
+              { value: "past", label: "Past" },
+              { value: "ongoing", label: "Recent" },
+              { value: "future", label: "Future" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setDateFilter(opt.value)}
+              className={`${pillBase} !px-3.5 !py-1.5 ${dateFilter === opt.value ? pillActive : pillIdle}`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
-      </section>
+
+        {/* Category Filter */}
+        <div className="mt-4 flex flex-wrap gap-2 pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveCategory("All")}
+            className={`${pillBase} ${activeCategory === "All" ? pillActive : pillIdle}`}
+          >
+            All
+          </button>
+          {BOOK_CATEGORIES.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setActiveCategory(category)}
+              className={`${pillBase} ${activeCategory === category ? pillActive : pillIdle}`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-7">{renderBooks()}</div>
+      </StripSection>
 
       <Dialog
         open={readerOpen}
@@ -448,48 +448,49 @@ export default function Library() {
           }
         }}
       >
-        <DialogContent className="max-w-5xl p-0 overflow-hidden">
-          <div className="p-4 border-b sticky top-0 bg-background z-10 pt-10 md:pt-4">
+        <DialogContent className="max-w-5xl overflow-hidden p-0">
+          <div className="sticky top-0 z-10 border-b border-[#e7e0d4] bg-[#fbfaf8] p-4 pt-10 md:pt-4">
             <DialogHeader>
-              <DialogTitle className="text-base">
+              <DialogTitle className="asi-display text-lg text-navy">
                 {readerBook?.title || "Book Reader"}
               </DialogTitle>
             </DialogHeader>
           </div>
 
-          <div className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-3 sticky top-[72px] md:top-[56px] bg-background z-10">
-            <div className="text-sm text-foreground/70 min-w-[110px]">
+          <div className="sticky top-[72px] z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#e7e0d4] bg-white px-4 py-3 md:top-[56px]">
+            <div className="min-w-[110px] text-sm text-slate-600">
               {pdfNumPages ? `${pdfNumPages} pages` : "Loading pages..."}
             </div>
             <div className="flex items-center gap-2">
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setPdfScale((s) => Math.max(0.7, Math.round((s - 0.1) * 10) / 10))}
+                aria-label="Zoom out"
+                onClick={() =>
+                  setPdfScale((s) => Math.max(0.7, Math.round((s - 0.1) * 10) / 10))
+                }
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[#ddd8cf] text-primary transition-colors hover:bg-primary hover:text-white"
               >
-                <Minus className="w-4 h-4" />
-              </Button>
-              <div className="text-sm text-foreground/70 min-w-[70px] text-center">
+                <Minus className="h-4 w-4" />
+              </button>
+              <div className="min-w-[70px] text-center text-sm font-semibold text-navy">
                 {Math.round(pdfScale * 100)}%
               </div>
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setPdfScale((s) => Math.min(2.0, Math.round((s + 0.1) * 10) / 10))}
+                aria-label="Zoom in"
+                onClick={() =>
+                  setPdfScale((s) => Math.min(2.0, Math.round((s + 0.1) * 10) / 10))
+                }
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[#ddd8cf] text-primary transition-colors hover:bg-primary hover:text-white"
               >
-                <Plus className="w-4 h-4" />
-              </Button>
+                <Plus className="h-4 w-4" />
+              </button>
             </div>
           </div>
 
-          <div
-            ref={pdfContainerRef}
-            className="w-full h-[80vh] bg-muted overflow-auto"
-          >
+          <div ref={pdfContainerRef} className="h-[80vh] w-full overflow-auto bg-[#eef2f5]">
             {readerBook ? (
-              <div className="py-6 flex flex-col items-center gap-4">
+              <div className="flex flex-col items-center gap-4 py-6">
                 <Document
                   key={`${readerBook?.id || "book"}-${pdfRequestKey}`}
                   file={pdfUrl}
@@ -503,18 +504,18 @@ export default function Library() {
                     setPdfError("Failed to load this book. Please try again.");
                   }}
                   loading={
-                    <div className="w-full h-[60vh] flex items-center justify-center text-sm text-muted-foreground">
+                    <div className="flex h-[60vh] w-full items-center justify-center text-sm text-slate-600">
                       Loading book...
                     </div>
                   }
                   error={
-                    <div className="w-full h-[60vh] flex items-center justify-center text-sm text-destructive">
+                    <div className="flex h-[60vh] w-full items-center justify-center text-sm text-destructive">
                       Failed to load book.
                     </div>
                   }
                 >
                   {pdfError ? (
-                    <div className="w-full h-[60vh] flex items-center justify-center text-sm text-destructive">
+                    <div className="flex h-[60vh] w-full items-center justify-center text-sm text-destructive">
                       {pdfError}
                     </div>
                   ) : (
@@ -531,13 +532,11 @@ export default function Library() {
                   )}
                 </Document>
                 {pdfNumPages > pagesToRender && (
-                  <div className="text-xs text-foreground/60 pb-6">
-                    Loading more pages...
-                  </div>
+                  <div className="pb-6 text-xs text-slate-600">Loading more pages...</div>
                 )}
               </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-full w-full items-center justify-center text-sm text-slate-600">
                 No book selected.
               </div>
             )}

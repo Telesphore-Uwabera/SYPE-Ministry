@@ -1,7 +1,9 @@
+import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { motion } from "framer-motion";
+import PageHero from "@/components/PageHero";
+import { StripSection, SectionIntro, CtaBand } from "@/components/AsiSection";
+import Reveal from "@/components/Reveal";
+import { ChevronDown, MessageCircle, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { buildApiUrl } from "@/lib/apiConfig";
 
@@ -95,23 +97,15 @@ const fallbackFaqs: FaqSection[] = [
               materials.
             </p>
             <div className="mt-3">
-              <motion.a
+              <a
                 href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-green-600 transition-colors"
-                animate={{
-                  scale: [1, 1.06, 1],
-                  boxShadow: [
-                    "0 0 0 rgba(0,0,0,0)",
-                    "0 0 20px rgba(34,197,94,0.6)",
-                    "0 0 0 rgba(0,0,0,0)",
-                  ],
-                }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                className="asi-sage-btn !py-2.5 !text-[0.72rem]"
               >
+                <MessageCircle className="h-4 w-4" />
                 Click here to join training WhatsApp group
-              </motion.a>
+              </a>
             </div>
           </div>
         ),
@@ -164,93 +158,93 @@ export default function FAQs() {
 
   return (
     <Layout>
-      <div id="faqs" className="min-h-screen bg-gradient-to-br from-muted/50 to-background py-12 md:py-20 scroll-mt-20">
-        <div className="container mx-auto px-4">
-          {/* Header */}
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+      <div id="faqs" className="scroll-mt-20">
+        <PageHero
+          title="Frequently Asked Questions"
+          description="Find answers to common questions about SYPE Ministry, membership, activities, and more."
+        >
+          <a
+            href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="asi-sage-btn"
           >
-            <h1 className="font-heading font-bold text-4xl md:text-5xl text-primary mb-4">
-              Frequently Asked Questions
-            </h1>
-            <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
-              Find answers to common questions about SYPE Ministry, membership, activities, and more.
-            </p>
-            <motion.a
-              href="https://chat.whatsapp.com/DIKintfrZjbARzYMQ1SQbN"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-green-500 px-6 py-3 text-sm md:text-base font-semibold text-white shadow-lg hover:bg-green-600 transition-colors"
-              animate={{ scale: [1, 1.06, 1], boxShadow: ["0 0 0 rgba(0,0,0,0)", "0 0 24px rgba(34,197,94,0.6)", "0 0 0 rgba(0,0,0,0)"] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            >
-              Click here to join training WhatsApp group
-            </motion.a>
-          </motion.div>
+            <MessageCircle className="h-4 w-4" />
+            Join the training WhatsApp group
+          </a>
+        </PageHero>
 
-          {/* FAQs Content */}
-          <motion.div
-            className="max-w-4xl mx-auto space-y-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+        <StripSection label="Answers" tone="ivory">
+          <SectionIntro
+            title="Common Questions"
+          />
+
+          <div className="mt-10 space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-foreground/70">Loading FAQs...</div>
+              <div className="rounded-sm border border-dashed border-border bg-white/70 px-6 py-12 text-center text-sm text-slate-600">
+                Loading FAQs...
+              </div>
             ) : sections.length === 0 ? (
-              <div className="text-center py-12 text-foreground/70">
+              <div className="rounded-sm border border-dashed border-border bg-white/70 px-6 py-12 text-center text-sm text-slate-600">
                 No FAQs available yet.
               </div>
             ) : (
               sections.map((category, categoryIndex) => (
-              <Card key={categoryIndex}>
-                <CardHeader>
-                  <CardTitle className="text-2xl">{category.category}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Accordion type="single" collapsible className="w-full">
-                    {category.questions.map((faq, faqIndex) => (
-                      <AccordionItem
-                        key={faqIndex}
-                        value={`item-${categoryIndex}-${faqIndex}`}
-                      >
-                        <AccordionTrigger className="text-left font-semibold">
-                          {faq.q}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-foreground/80 leading-relaxed">
-                          {faq.a}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </CardContent>
-              </Card>
-            ))
+                <Reveal key={categoryIndex} direction="up" delay={Math.min(categoryIndex, 4) * 0.06}>
+                  <div className="overflow-hidden rounded-sm border border-[#e7e0d4] bg-white">
+                    <div className="flex items-center gap-3 border-b border-[#efe9dd] bg-[#fbfaf7] px-5 py-4 md:px-7">
+                      <span className="h-5 w-1 shrink-0 rounded-full bg-accent" />
+                      <h3 className="asi-display text-xl text-navy md:text-2xl">
+                        {category.category}
+                      </h3>
+                    </div>
+                    <div className="divide-y divide-[#efe9dd] px-5 md:px-7">
+                      {category.questions.map((faq, faqIndex) => (
+                        <details key={faqIndex} className="group py-1">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-ui text-[0.98rem] font-semibold text-navy transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+                            <span>{faq.q}</span>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-open:rotate-180">
+                              <ChevronDown className="h-4 w-4" />
+                            </span>
+                          </summary>
+                          <div className="pb-5 pr-8 text-[0.94rem] leading-relaxed text-slate-600">
+                            {faq.a}
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+              ))
             )}
+          </div>
+        </StripSection>
 
-            {/* Still Have Questions */}
-            <Card className="bg-primary text-primary-foreground">
-              <CardHeader>
-                <CardTitle className="text-2xl">Still Have Questions?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="mb-4">
-                  If you couldn't find the answer you're looking for, we're here to help! Contact us and we'll get back to you as soon as possible.
-                </p>
-                <p className="font-semibold">
-                  Email: sypeministry@gmail.com<br />
-                  Phone: +250 780 430 990 / +250 785 073 847<br />
-                  Location: Kigali, Rwanda
-                </p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+        {/* Still Have Questions */}
+        <CtaBand
+          title="Still Have Questions?"
+          description={
+            <>
+              <span className="block">
+                If you couldn&apos;t find the answer you&apos;re looking for, we&apos;re here to
+                help! Contact us and we&apos;ll get back to you as soon as possible.
+              </span>
+              <span className="mt-4 block text-sm font-semibold text-white/90 md:text-base">
+                Email: sypeministry@gmail.com
+                <br />
+                Phone: +250 780 430 990 / +250 785 073 847
+                <br />
+                Location: Kigali, Rwanda
+              </span>
+            </>
+          }
+        >
+          <Link to="/contact" className="asi-gold-btn">
+            Contact Us
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </CtaBand>
       </div>
     </Layout>
   );
 }
-

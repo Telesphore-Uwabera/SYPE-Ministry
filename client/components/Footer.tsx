@@ -141,10 +141,6 @@ export default function Footer() {
               alumni and students from Adventist Associations in public universities
               in Kigali and beyond for structured, consistent, impactful evangelism.
             </p>
-            <p className="mt-4 text-xs text-white/65">
-              <span className="font-semibold text-white/85">© 2026 SYPE Ministry.</span>{" "}
-              All rights reserved.
-            </p>
           </div>
 
           {/* Explore */}
@@ -304,6 +300,11 @@ export default function Footer() {
           <p className="mt-2 font-ui text-[0.7rem] font-bold uppercase tracking-[0.24em] text-accent">
             Matthew 24:14
           </p>
+        </div>
+
+        <div className="mt-8 border-t border-white/15 pt-6 text-center text-xs text-white/65">
+          <span className="font-semibold text-white/85">© 2026 SYPE Ministry.</span> All rights
+          reserved.
         </div>
       </div>
     </footer>

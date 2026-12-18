@@ -271,14 +271,6 @@ export default function Home() {
 
     list.push(
       {
-        id: "mission",
-        title: "Equipping Young Professionals for Evangelism",
-        caption:
-          "Seventh-day Adventist Young Professionals united to spread the Gospel through talents, professions, and service.",
-        href: "/membership",
-        cta: "Join the Ministry",
-      },
-      {
         id: "devotion",
         title: "Daily Devotion Program",
         caption:
@@ -349,7 +341,7 @@ export default function Home() {
           <div className="mt-8 grid items-start gap-8 md:mt-10 lg:grid-cols-2 lg:gap-16">
             <Reveal direction="up" delay={0.1}>
               <h1 className="asi-display text-[1.55rem] leading-tight text-white sm:text-[1.9rem] md:text-[2.3rem] lg:text-[2.7rem]">
-                Equipping Young Professionals for Evangelism
+                A Ministry of Young Professionals in Evangelism
               </h1>
             </Reveal>
 

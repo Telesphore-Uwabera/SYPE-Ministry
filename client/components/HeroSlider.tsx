@@ -57,14 +57,14 @@ export default function HeroSlider({ slides, interval = 5200, className = "" }: 
       aria-label="Featured ministry highlights"
     >
       <div className="relative aspect-[16/9] md:aspect-[16/6.6] w-full overflow-hidden rounded-sm bg-navy">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={slide.id}
             className="absolute inset-0"
-            initial={{ opacity: 0, scale: reduceMotion ? 1 : 1.06 }}
+            initial={{ opacity: 0, scale: reduceMotion ? 1 : 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.02 }}
-            transition={{ duration: reduceMotion ? 0.01 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.01 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             <Link to={slide.href} className="group block h-full w-full">
               {slide.image ? (

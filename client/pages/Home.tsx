@@ -26,7 +26,6 @@ import Layout from "@/components/Layout";
 import SEO from "@/components/SEO";
 import Reveal, { StaggerReveal } from "@/components/Reveal";
 import HeroSlider, { HeroSlide } from "@/components/HeroSlider";
-import HScroll from "@/components/HScroll";
 import { useApiList } from "@/hooks/useApiList";
 import { buildApiUrl } from "@/lib/apiConfig";
 import { checkIsBot } from "@/lib/utils/botDetection";
@@ -84,16 +83,32 @@ const stripToneStyles: Record<StripTone, string> = {
   parchment: "bg-gradient-to-br from-[#f7f3ea] via-[#f9f6ef] to-[#f1ebdd]",
 };
 
-/* ── Side-labelled strip wrapper (ASI pattern) ────────────────────────── */
+/* ── Grid columns follow the item count: threes get 3, evens get 2 ────── */
+function columnsFor(count: number) {
+  if (count <= 1) return 1;
+  if (count % 3 === 0) return 3;
+  if (count % 2 === 0) return 2;
+  return 3;
+}
+
+const gridColsClass: Record<number, string> = {
+  1: "mx-auto max-w-xl grid-cols-1",
+  2: "mx-auto max-w-5xl grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3",
+};
+
+/* ── Section band with heading + optional view-all action ─────────────── */
 function StripSection({
   label,
   id,
   tone = "white",
+  action,
   children,
 }: {
   label: string;
   id?: string;
   tone?: StripTone;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -102,9 +117,16 @@ function StripSection({
       className={`relative overflow-hidden border-0 py-14 shadow-none md:py-16 ${stripToneStyles[tone]}`}
     >
       <div className="asi-shell relative">
-        <Reveal direction="up">
-          <h2 className="asi-display mb-8 text-3xl text-navy md:text-[2.35rem]">{label}</h2>
-        </Reveal>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <Reveal direction="up">
+            <h2 className="asi-display text-3xl text-navy md:text-[2.35rem]">{label}</h2>
+          </Reveal>
+          {action && (
+            <Reveal direction="up" delay={0.06}>
+              {action}
+            </Reveal>
+          )}
+        </div>
         {children}
       </div>
     </section>
@@ -281,6 +303,16 @@ export default function Home() {
   const showDevotionsSkeleton = devotionsLoading && devotions.length === 0;
   const showVideosSkeleton = videosLoading && videosRaw.length === 0;
 
+  const newsItems = news.slice(0, 6);
+  const eventItems = events.slice(0, 6);
+  const videoItems = videosRaw.slice(0, 6);
+  const devotionItems = devotions.slice(0, 4);
+
+  const newsGrid = gridColsClass[columnsFor(newsItems.length)];
+  const eventsGrid = gridColsClass[columnsFor(eventItems.length)];
+  const videosGrid = gridColsClass[columnsFor(videoItems.length)];
+  const devotionsGrid = gridColsClass[columnsFor(devotionItems.length)];
+
   return (
     <Layout>
       <SEO
@@ -342,12 +374,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════ LATEST NEWS — side-labelled horizontal strip ══════════ */}
-      <StripSection id="home-news" label="Latest News">
+      {/* ══════════ LATEST NEWS — 2x2 grid ══════════ */}
+      <StripSection
+        id="home-news"
+        label="Latest News"
+        action={
+          <Link to="/news" className="asi-link-arrow">
+            View All News
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        }
+      >
         {showNewsSkeleton ? (
-          <div className="flex gap-4 overflow-hidden">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="w-[300px] shrink-0 animate-pulse md:w-[352px]">
+          <div className={`grid gap-6 ${gridColsClass[columnsFor(6)]}`}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="w-full animate-pulse">
                 <div className="aspect-[8/7] rounded-sm bg-muted" />
                 <div className="mt-4 h-4 w-4/5 rounded bg-muted" />
                 <div className="mt-2 h-4 w-3/5 rounded bg-muted" />
@@ -357,13 +398,13 @@ export default function Home() {
         ) : news.length === 0 ? (
           <EmptyStrip message="No news articles published yet. Check back soon for ministry updates." icon={Newspaper} />
         ) : (
-          <HScroll label="Latest news">
-            {news.map((article, i) => (
+          <div className={`grid gap-6 ${newsGrid}`}>
+            {newsItems.map((article, i) => (
               <Reveal
                 key={article.id}
                 direction="up"
-                delay={Math.min(i, 4) * 0.07}
-                className="w-[290px] sm:w-[320px] md:w-[352px]"
+                delay={Math.min(i, 3) * 0.07}
+                className="h-full"
               >
                 <Link
                   to={`/news/${article.id}`}
@@ -403,33 +444,26 @@ export default function Home() {
                 </Link>
               </Reveal>
             ))}
-
-            <Reveal direction="up" delay={0.2} className="w-[240px]">
-              <Link
-                to="/news"
-                className="group relative flex h-full min-h-[300px] flex-col items-start justify-end overflow-hidden rounded-sm bg-gradient-to-br from-[#172b45] via-[#2e4a67] to-[#405d82] p-6 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(23,43,69,0.45)]"
-              >
-                <span className="asi-dots absolute inset-0 opacity-40" />
-                <span className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
-                  <Newspaper className="h-5 w-5" />
-                </span>
-                <h3 className="asi-display relative text-2xl text-white">More News</h3>
-                <span className="asi-link-arrow relative mt-3 !text-white/85 group-hover:!text-accent">
-                  Read More
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </Link>
-            </Reveal>
-          </HScroll>
+          </div>
         )}
       </StripSection>
 
-      {/* ══════════ LATEST EVENTS — side-labelled strip on light grey ══════════ */}
-      <StripSection id="home-events" label="Latest Events" tone="ivory">
+      {/* ══════════ LATEST EVENTS — 2x2 grid on ivory ══════════ */}
+      <StripSection
+        id="home-events"
+        label="Latest Events"
+        tone="ivory"
+        action={
+          <Link to="/projects" className="asi-link-arrow">
+            All Events
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        }
+      >
         {showEventsSkeleton ? (
-          <div className="flex gap-4 overflow-hidden">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="w-[300px] shrink-0 animate-pulse md:w-[340px]">
+          <div className={`grid gap-6 ${gridColsClass[columnsFor(6)]}`}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="w-full animate-pulse">
                 <div className="aspect-[8/7] rounded-sm bg-white" />
                 <div className="mt-4 h-4 w-4/5 rounded bg-white" />
               </div>
@@ -438,8 +472,8 @@ export default function Home() {
         ) : events.length === 0 ? (
           <EmptyStrip message="No events scheduled right now. Follow us for upcoming mission camps and programs." icon={CalendarDays} />
         ) : (
-          <HScroll label="Latest events">
-            {events.map((event, i) => {
+          <div className={`grid gap-6 ${eventsGrid}`}>
+            {eventItems.map((event, i) => {
               const d = new Date(event.date);
               const valid = !Number.isNaN(d.getTime());
               const day = valid ? d.getDate().toString().padStart(2, "0") : "—";
@@ -449,8 +483,8 @@ export default function Home() {
                 <Reveal
                   key={event.id}
                   direction="up"
-                  delay={Math.min(i, 4) * 0.07}
-                  className="w-[290px] sm:w-[320px] md:w-[340px]"
+                  delay={Math.min(i, 3) * 0.07}
+                  className="h-full"
                 >
                   <Link
                     to={`/events/${event.id}`}
@@ -486,32 +520,31 @@ export default function Home() {
                 </Reveal>
               );
             })}
-
-            <Reveal direction="up" delay={0.2} className="w-[240px]">
-              <Link
-                to="/projects"
-                className="group flex h-full min-h-[280px] flex-col items-start justify-end rounded-sm border border-[#e7e0d4] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-26px_rgba(23,43,69,0.32)]"
-              >
-                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
-                  <CalendarDays className="h-5 w-5" />
-                </span>
-                <h3 className="asi-display text-2xl text-navy">All Events</h3>
-                <span className="asi-link-arrow mt-3">
-                  Explore Projects
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </Link>
-            </Reveal>
-          </HScroll>
+          </div>
         )}
       </StripSection>
 
-      {/* ══════════ MEDIA — video carousel strip ══════════ */}
-      <StripSection id="home-videos" label="Media" tone="mist">
+      {/* ══════════ MEDIA — 2x2 video grid ══════════ */}
+      <StripSection
+        id="home-videos"
+        label="Media"
+        tone="mist"
+        action={
+          <a
+            href="https://www.youtube.com/@sypeministry5276"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="asi-link-arrow"
+          >
+            Visit YouTube
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
+        }
+      >
         {showVideosSkeleton ? (
-          <div className="flex gap-4 overflow-hidden">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="w-[300px] shrink-0 animate-pulse md:w-[352px]">
+          <div className={`grid gap-6 ${gridColsClass[columnsFor(6)]}`}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="w-full animate-pulse">
                 <div className="aspect-[16/10] rounded-sm bg-muted" />
                 <div className="mt-4 h-4 w-4/5 rounded bg-muted" />
               </div>
@@ -520,13 +553,13 @@ export default function Home() {
         ) : videosRaw.length === 0 ? (
           <EmptyStrip message="No videos available yet. Visit our YouTube channel for the latest messages." icon={Play} />
         ) : (
-          <HScroll label="Latest videos">
-            {videosRaw.map((video, i) => (
+          <div className={`grid gap-6 ${videosGrid}`}>
+            {videoItems.map((video, i) => (
               <Reveal
                 key={video.id || video.videoId}
                 direction="up"
-                delay={Math.min(i, 4) * 0.07}
-                className="w-[290px] sm:w-[320px] md:w-[352px]"
+                delay={Math.min(i, 3) * 0.07}
+                className="h-full"
               >
                 <a
                   href={`https://www.youtube.com/watch?v=${video.videoId}`}
@@ -563,102 +596,81 @@ export default function Home() {
                 </a>
               </Reveal>
             ))}
-
-            <Reveal direction="up" delay={0.2} className="w-[240px]">
-              <a
-                href="https://www.youtube.com/@sypeministry5276"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full min-h-[280px] flex-col items-start justify-end rounded-sm border border-[#d6e2ea] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-26px_rgba(23,43,69,0.32)]"
-              >
-                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
-                  <Video className="h-5 w-5" />
-                </span>
-                <h3 className="asi-display text-2xl text-navy">More Videos</h3>
-                <span className="asi-link-arrow mt-3">
-                  Visit YouTube
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </a>
-            </Reveal>
-          </HScroll>
+          </div>
         )}
       </StripSection>
 
-      {/* ══════════ DEVOTIONS — side-labelled strip on light grey ══════════ */}
-      <StripSection id="home-devotions" label="Devotions" tone="parchment">
+      {/* ══════════ DEVOTIONS — 2x2 grid with horizontal cards ══════════ */}
+      <StripSection
+        id="home-devotions"
+        label="Devotions"
+        tone="parchment"
+        action={
+          <Link to="/devotions" className="asi-link-arrow">
+            All Devotions
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        }
+      >
         {showDevotionsSkeleton ? (
-          <div className="flex gap-4 overflow-hidden">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="w-[300px] shrink-0 animate-pulse md:w-[352px]">
-                <div className="aspect-[8/7] rounded-sm bg-white" />
-                <div className="mt-4 h-4 w-4/5 rounded bg-white" />
+          <div className={`grid gap-5 ${gridColsClass[columnsFor(4)]}`}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex w-full animate-pulse gap-4">
+                <div className="h-28 w-24 shrink-0 rounded-sm bg-white" />
+                <div className="flex-1 space-y-2 py-1">
+                  <div className="h-4 w-4/5 rounded bg-white" />
+                  <div className="h-4 w-3/5 rounded bg-white" />
+                </div>
               </div>
             ))}
           </div>
         ) : devotions.length === 0 ? (
           <EmptyStrip message="No devotions published yet. Join us daily at 6:00 AM – 7:00 AM." icon={BookOpen} />
         ) : (
-          <HScroll label="Latest devotions">
-            {devotions.map((devotion, i) => (
+          <div className={`grid gap-5 ${devotionsGrid}`}>
+            {devotionItems.map((devotion, i) => (
               <Reveal
                 key={devotion.id}
                 direction="up"
-                delay={Math.min(i, 4) * 0.07}
-                className="w-[290px] sm:w-[320px] md:w-[352px]"
+                delay={Math.min(i, 3) * 0.07}
+                className="h-full"
               >
                 <Link
                   to={`/devotions/${devotion.id}`}
-                  className="group flex h-full flex-col rounded-sm border border-transparent p-2 transition-all duration-300 hover:border-[#e4dac7] hover:bg-white hover:shadow-[0_20px_45px_-26px_rgba(23,43,69,0.3)]"
+                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-transparent bg-white/55 p-2 transition-all duration-300 hover:border-[#e4dac7] hover:bg-white hover:shadow-[0_20px_45px_-26px_rgba(23,43,69,0.3)] sm:flex-row"
                 >
-                  <div className="asi-card-media aspect-[8/7] w-full rounded-sm">
+                  <div className="asi-card-media flex aspect-[4/3] w-full shrink-0 items-center justify-center rounded-sm bg-[#ebe4d6] sm:aspect-auto sm:h-44 sm:w-32">
                     {devotion.image ? (
                       <img
                         src={devotion.image}
                         alt={devotion.title}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                         loading="lazy"
                       />
                     ) : (
                       <div className="asi-dots flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2e4a67] via-[#405d82] to-[#5b7e99]">
-                        <BookOpen className="h-14 w-14 text-white/75" strokeWidth={1.4} />
+                        <BookOpen className="h-10 w-10 text-white/75" strokeWidth={1.4} />
                       </div>
                     )}
                   </div>
-                  <div className="pt-4">
-                    <span className="font-ui text-[0.66rem] font-bold uppercase tracking-[0.2em] text-primary">
+                  <div className="flex flex-1 flex-col px-1 py-2 sm:py-1 sm:pl-4">
+                    <span className="font-ui text-[0.64rem] font-bold uppercase tracking-[0.2em] text-primary">
                       Daily Devotion
                     </span>
-                    <h3 className="mt-1.5 line-clamp-2 font-ui text-[1.05rem] font-bold leading-snug text-ink transition-colors group-hover:text-primary md:text-[1.15rem]">
+                    <h3 className="mt-1.5 line-clamp-2 font-ui text-[1.02rem] font-bold leading-snug text-ink transition-colors group-hover:text-primary md:text-[1.1rem]">
                       {devotion.title}
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-[0.92rem] leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-[0.88rem] leading-relaxed text-slate-600">
                       {devotion.excerpt}
                     </p>
-                    <p className="mt-2 text-[0.9rem] font-medium text-primary">
+                    <p className="mt-auto pt-3 text-[0.82rem] font-medium text-primary">
                       {formatDate(devotion.date)}
                     </p>
                   </div>
                 </Link>
               </Reveal>
             ))}
-
-            <Reveal direction="up" delay={0.2} className="w-[240px]">
-              <Link
-                to="/devotions"
-                className="group flex h-full min-h-[280px] flex-col items-start justify-end rounded-sm border border-[#e7dfd0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-26px_rgba(23,43,69,0.3)]"
-              >
-                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white transition-all duration-300 group-hover:bg-accent group-hover:text-navy">
-                  <BookOpen className="h-5 w-5" />
-                </span>
-                <h3 className="asi-display text-2xl text-navy">All Devotions</h3>
-                <span className="asi-link-arrow mt-3">
-                  Read More
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </Link>
-            </Reveal>
-          </HScroll>
+          </div>
         )}
       </StripSection>
 

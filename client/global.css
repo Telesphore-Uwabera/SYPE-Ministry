@@ -242,36 +242,6 @@
     box-shadow: 0 18px 34px -14px hsl(var(--sage) / 0.6);
   }
 
-  /* Horizontal draggable strip */
-  .asi-hscroll {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    padding-bottom: 0.75rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    cursor: grab;
-  }
-
-  .asi-hscroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .asi-hscroll > * {
-    scroll-snap-align: start;
-    flex: 0 0 auto;
-  }
-
-  .asi-hscroll.is-dragging {
-    cursor: grabbing;
-    scroll-snap-type: none;
-  }
-
-  .asi-hscroll.is-dragging a {
-    pointer-events: none;
-  }
-
   .asi-card {
     background: #fff;
     border: 1px solid hsl(var(--border));

@@ -887,15 +887,15 @@ export default function Home() {
       <section id="home-training" className="bg-white py-14 md:py-16">
         <div className="asi-shell">
           <Reveal direction="up">
-            <div className="relative overflow-hidden rounded-sm bg-gradient-to-r from-[#172b45] via-[#2e4a67] to-[#405d82] p-7 md:p-10">
+            <div className="relative overflow-hidden rounded-sm bg-gradient-to-r from-[#172b45] via-[#2e4a67] to-[#405d82] p-5 md:p-10">
               <div className="asi-dots absolute inset-0 opacity-50" />
               <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-start gap-4">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage text-white">
-                    <MessageCircle className="h-7 w-7" />
+                <div className="flex items-start gap-3 md:gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage text-white md:h-14 md:w-14">
+                    <MessageCircle className="h-6 w-6 md:h-7 md:w-7" />
                   </span>
-                  <div>
-                    <h3 className="asi-display text-2xl !text-white md:text-3xl">
+                  <div className="min-w-0">
+                    <h3 className="asi-display whitespace-nowrap text-[clamp(0.82rem,4.2vw,1.5rem)] !text-white md:text-3xl">
                       Join Our Training Program
                     </h3>
                     <p className="asi-body mt-2 max-w-xl text-sm !text-white/85 md:text-base">

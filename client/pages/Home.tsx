@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   Building2,
+  Calendar,
   CalendarDays,
   Clock,
   Compass,
@@ -637,35 +638,46 @@ export default function Home() {
               >
                 <Link
                   to={`/devotions/${devotion.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-transparent bg-white/55 p-2 transition-all duration-300 hover:border-[#e4dac7] hover:bg-white hover:shadow-[0_20px_45px_-26px_rgba(23,43,69,0.3)] sm:flex-row"
+                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-[#e6ddcd] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-accent/70 hover:shadow-[0_26px_55px_-28px_rgba(23,43,69,0.45)] sm:flex-row"
                 >
-                  <div className="asi-card-media flex aspect-[4/3] w-full shrink-0 items-center justify-center rounded-sm bg-[#ebe4d6] sm:aspect-auto sm:h-44 sm:w-32">
+                  {/* Poster frame — artwork always fully visible */}
+                  <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#172b45] via-[#243c5a] to-[#405d82] p-4 sm:w-40 md:w-44">
+                    <span className="asi-dots pointer-events-none absolute inset-0 opacity-30" />
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-accent/80" />
                     {devotion.image ? (
                       <img
                         src={devotion.image}
                         alt={devotion.title}
-                        className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
+                        className="relative max-h-52 w-full rounded-sm object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-[1.04]"
                         loading="lazy"
                       />
                     ) : (
-                      <div className="asi-dots flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2e4a67] via-[#405d82] to-[#5b7e99]">
-                        <BookOpen className="h-10 w-10 text-white/75" strokeWidth={1.4} />
-                      </div>
+                      <span className="relative flex h-36 w-full items-center justify-center">
+                        <BookOpen className="h-12 w-12 text-white/70" strokeWidth={1.4} />
+                      </span>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col px-1 py-2 sm:py-1 sm:pl-4">
+
+                  {/* Copy */}
+                  <div className="flex flex-1 flex-col px-5 py-5 sm:px-6">
                     <span className="font-ui text-[0.64rem] font-bold uppercase tracking-[0.2em] text-primary">
                       Daily Devotion
                     </span>
-                    <h3 className="mt-1.5 line-clamp-2 font-ui text-[1.02rem] font-bold leading-snug text-ink transition-colors group-hover:text-primary md:text-[1.1rem]">
+                    <h3 className="mt-2 line-clamp-2 font-ui text-[1.08rem] font-bold leading-snug text-navy transition-colors group-hover:text-primary md:text-[1.16rem]">
                       {devotion.title}
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-[0.88rem] leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-[0.9rem] leading-relaxed text-slate-600">
                       {devotion.excerpt}
                     </p>
-                    <p className="mt-auto pt-3 text-[0.82rem] font-medium text-primary">
-                      {formatDate(devotion.date)}
-                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap text-[0.8rem] font-medium text-slate-500">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        {formatDate(devotion.date)}
+                      </span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-accent group-hover:text-navy">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </Reveal>

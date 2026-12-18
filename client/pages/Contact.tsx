@@ -111,28 +111,35 @@ export default function Contact() {
             title="Ways to Reach Us"
           />
 
-          <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
             {contactInfo.map((info, index) => {
               const Icon = info.icon;
               const inner = (
-                <div className="asi-panel flex h-full flex-col p-5">
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-accent group-hover:text-navy">
-                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                <div className="asi-panel flex h-full flex-col p-4 sm:p-5">
+                  <div className="mb-3 flex flex-col items-start gap-2 sm:mb-4 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-accent group-hover:text-navy sm:h-11 sm:w-11">
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.7} />
                     </span>
-                    <h3 className="font-ui text-base font-bold leading-tight text-navy">
+                    <h3 className="font-ui text-[0.82rem] font-bold leading-tight text-navy sm:text-base">
                       {info.title}
                     </h3>
                   </div>
-                  <p className="text-xs leading-relaxed text-slate-600">{info.description}</p>
-                  <p className="mt-2 break-words font-ui text-sm font-semibold text-primary">
+                  <p className="hidden text-xs leading-relaxed text-slate-600 sm:block">
+                    {info.description}
+                  </p>
+                  <p className="mt-auto break-words pt-1 font-ui text-[0.76rem] font-semibold leading-snug text-primary sm:pt-2 sm:text-sm">
                     {info.content}
                   </p>
                 </div>
               );
 
               return (
-                <Reveal key={info.title} direction="up" delay={Math.min(index, 4) * 0.07} className="h-full">
+                <Reveal
+                  key={info.title}
+                  direction="up"
+                  delay={Math.min(index, 4) * 0.07}
+                  className={`h-full ${index === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                >
                   {info.link ? (
                     <a
                       href={info.link}
@@ -280,7 +287,7 @@ export default function Contact() {
               <div className="relative flex h-full flex-col overflow-hidden rounded-sm bg-[#172b45] p-6 text-white md:p-8">
                 <div className="asi-dots pointer-events-none absolute inset-0 opacity-40" />
                 <div className="relative">
-                  <h2 className="asi-display text-2xl !text-white">
+                  <h2 className="asi-display whitespace-nowrap text-[clamp(0.95rem,4.6vw,1.5rem)] leading-tight !text-white">
                     We&apos;d Love to Hear From You
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-white/85">
@@ -319,27 +326,27 @@ export default function Contact() {
                     <h3 className="mb-3 font-ui text-[0.7rem] font-bold uppercase tracking-[0.22em] text-white/75">
                       Quick Actions
                     </h3>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                       <Link
                         to="/membership"
-                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded border border-white/25 px-2 py-2 text-[0.68rem] font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy sm:px-3 sm:text-xs"
                       >
                         Join Ministry
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} className="hidden shrink-0 sm:block" />
                       </Link>
                       <Link
                         to="/donations"
-                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded border border-white/25 px-2 py-2 text-[0.68rem] font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy sm:px-3 sm:text-xs"
                       >
                         Support Us
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} className="hidden shrink-0 sm:block" />
                       </Link>
                       <Link
                         to="/faqs"
-                        className="inline-flex items-center gap-1.5 rounded border border-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded border border-white/25 px-2 py-2 text-[0.68rem] font-semibold text-white transition-colors hover:border-accent hover:bg-accent hover:text-navy sm:px-3 sm:text-xs"
                       >
                         View FAQs
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} className="hidden shrink-0 sm:block" />
                       </Link>
                     </div>
                     <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">

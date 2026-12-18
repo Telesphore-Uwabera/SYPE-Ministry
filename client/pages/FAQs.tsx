@@ -117,6 +117,7 @@ const fallbackFaqs: FaqSection[] = [
 export default function FAQs() {
   const [items, setItems] = useState<ApiFAQ[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchFaqs = async () => {
@@ -199,19 +200,32 @@ export default function FAQs() {
                       </h3>
                     </div>
                     <div className="divide-y divide-[#efe9dd] px-5 md:px-7">
-                      {category.questions.map((faq, faqIndex) => (
-                        <details key={faqIndex} className="group py-1">
-                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-ui text-[0.98rem] font-semibold text-navy transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
-                            <span>{faq.q}</span>
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-open:rotate-180">
-                              <ChevronDown className="h-4 w-4" />
-                            </span>
-                          </summary>
-                          <div className="pb-5 pr-8 text-[0.94rem] leading-relaxed text-slate-600">
-                            {faq.a}
-                          </div>
-                        </details>
-                      ))}
+                      {category.questions.map((faq, faqIndex) => {
+                        const faqKey = `${categoryIndex}-${faqIndex}`;
+                        return (
+                          <details
+                            key={faqIndex}
+                            className="group py-1"
+                            open={openFaq === faqKey}
+                          >
+                            <summary
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setOpenFaq((current) => (current === faqKey ? null : faqKey));
+                              }}
+                              className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-ui text-[0.98rem] font-semibold text-navy transition-colors hover:text-primary [&::-webkit-details-marker]:hidden"
+                            >
+                              <span>{faq.q}</span>
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-open:rotate-180">
+                                <ChevronDown className="h-4 w-4" />
+                              </span>
+                            </summary>
+                            <div className="pb-5 pr-8 text-[0.94rem] leading-relaxed text-slate-600">
+                              {faq.a}
+                            </div>
+                          </details>
+                        );
+                      })}
                     </div>
                   </div>
                 </Reveal>
